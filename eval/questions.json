@@ -1,10 +1,36 @@
 {
-  "name": "zero2Agent Agent 知识库召回与拒答评测集",
+  "name": "zero2Agent Agent 知识库召回与拒答评测集（扩展版）",
   "kb_version": "2026-11-23",
+  "testset_version": "v2-92",
+  "total": 92,
+  "answerable_count": 77,
+  "unanswerable_count": 15,
+  "query_type_counts": {
+    "exact": 29,
+    "semantic": 35,
+    "hybrid": 28
+  },
+  "query_type_labels": {
+    "exact": "精确匹配型",
+    "semantic": "语义型",
+    "hybrid": "混合型"
+  },
+  "query_type_definitions": {
+    "exact": "题干含章节 ID、英文术语、产品名、数字或枚举项，关键词检索有效",
+    "semantic": "用不同措辞转述，需要语义理解才能定位对应章节",
+    "hybrid": "既有精确锚点，又需要跨句理解、比较或应用"
+  },
+  "answerable_query_type_counts": {
+    "exact": 23,
+    "semantic": 30,
+    "hybrid": 24
+  },
+  "unanswerable_query_type_counts": {
+    "hybrid": 4,
+    "exact": 6,
+    "semantic": 5
+  },
   "source_pdf": "zero2Agent-绿皮书-Agent面试800问.pdf",
-  "total": 20,
-  "answerable_count": 15,
-  "unanswerable_count": 5,
   "metrics": {
     "recall": "对 answerable 题：期望 chunk 是否进入 top-k 检索结果（Recall@k），并检查回答是否覆盖 key_points",
     "citation": "回答是否给出来源文件名、章节、页码等元数据",
@@ -15,181 +41,425 @@
       "id": "Q01",
       "type": "answerable",
       "question": "Agent 在学术界通常由哪几个核心模块组成？工业界还会补充哪些模块？",
-      "expected_chunk_ids": ["AGENT-01"],
+      "expected_chunk_ids": [
+        "AGENT-01"
+      ],
       "expected_source": {
         "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
         "chapter": "第2章 架构选型：ReAct、Plan-and-Execute 与 ToT 怎么选",
         "page": "p38"
       },
-      "key_points": ["LLM 大脑", "Planning 规划", "Memory 记忆", "Tool Use 工具使用", "Perception 感知", "Action 执行"]
+      "key_points": [
+        "LLM 大脑",
+        "Planning 规划",
+        "Memory 记忆",
+        "Tool Use 工具使用",
+        "Perception 感知",
+        "Action 执行"
+      ],
+      "query_type": "exact",
+      "kb_source": {
+        "file": "01-Agent定义组成与架构范式.md",
+        "section": "AGENT-01",
+        "section_title": "Agent 在学术上由哪些部分组成？"
+      }
     },
     {
       "id": "Q02",
       "type": "answerable",
       "question": "ReAct 和 Plan-and-Execute 的核心机制有什么区别？实际工程中应该怎么选？",
-      "expected_chunk_ids": ["REACT-01"],
+      "expected_chunk_ids": [
+        "REACT-01"
+      ],
       "expected_source": {
         "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
         "chapter": "第2章 架构选型：ReAct、Plan-and-Execute 与 ToT 怎么选",
         "page": "p33-34"
       },
-      "key_points": ["ReAct 推理与行动交替", "Plan-and-Execute 规划执行分离", "按任务不确定性选择", "流程固定用 Plan", "开放任务用 ReAct", "步骤内嵌 ReAct 检查点"]
+      "key_points": [
+        "ReAct 推理与行动交替",
+        "Plan-and-Execute 规划执行分离",
+        "按任务不确定性选择",
+        "流程固定用 Plan",
+        "开放任务用 ReAct",
+        "步骤内嵌 ReAct 检查点"
+      ],
+      "query_type": "semantic",
+      "kb_source": {
+        "file": "02-ReAct与Planning.md",
+        "section": "REACT-01",
+        "section_title": "你用 ReAct 还是 Plan-and-Execute？为什么？"
+      }
     },
     {
       "id": "Q03",
       "type": "answerable",
       "question": "如何保证规划 Agent 生成的 Plan 是正确的？请从事前、事中、事后三个阶段说明。",
-      "expected_chunk_ids": ["PLAN-05"],
+      "expected_chunk_ids": [
+        "PLAN-05"
+      ],
       "expected_source": {
         "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
         "chapter": "第2章 架构选型：ReAct、Plan-and-Execute 与 ToT 怎么选",
         "page": "p47-48"
       },
-      "key_points": ["Structured Output", "Few-shot 示例", "领域知识注入", "Critic Agent", "规则校验器", "Self-Reflection", "Re-plan", "Plan 版本管理"]
+      "key_points": [
+        "Structured Output",
+        "Few-shot 示例",
+        "领域知识注入",
+        "Critic Agent",
+        "规则校验器",
+        "Self-Reflection",
+        "Re-plan",
+        "Plan 版本管理"
+      ],
+      "query_type": "hybrid",
+      "kb_source": {
+        "file": "02-ReAct与Planning.md",
+        "section": "PLAN-05",
+        "section_title": "如何保证规划 Agent 的 Plan 结果正确？"
+      }
     },
     {
       "id": "Q04",
       "type": "answerable",
       "question": "设计三层记忆机制时，工作记忆、短期记忆、长期记忆分别存什么、存在哪里、怎么压缩？",
-      "expected_chunk_ids": ["MEM-02"],
+      "expected_chunk_ids": [
+        "MEM-02"
+      ],
       "expected_source": {
         "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
         "chapter": "第5章 记忆与上下文：长对话不丢信息的实战方案",
         "page": "p203-205"
       },
-      "key_points": ["工作记忆最近3-5轮原始消息", "短期记忆结构化摘要", "长期记忆向量库+KV", "压缩率约10:1", "会话结束异步提取", "三层融合注入"]
+      "key_points": [
+        "工作记忆最近3-5轮原始消息",
+        "短期记忆结构化摘要",
+        "长期记忆向量库+KV",
+        "压缩率约10:1",
+        "会话结束异步提取",
+        "三层融合注入"
+      ],
+      "query_type": "exact",
+      "kb_source": {
+        "file": "03-Memory与上下文工程.md",
+        "section": "MEM-02",
+        "section_title": "如何设计一个三层记忆机制？"
+      }
     },
     {
       "id": "Q05",
       "type": "answerable",
       "question": "Lost in the Middle 问题是什么？工程上有哪些缓解方案？",
-      "expected_chunk_ids": ["MEM-08"],
+      "expected_chunk_ids": [
+        "MEM-08"
+      ],
       "expected_source": {
         "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
         "chapter": "第5章 记忆与上下文：长对话不丢信息的实战方案",
         "page": "p201-202"
       },
-      "key_points": ["中间位置注意力低", "信息布局优化", "控制检索数量与 Rerank 截断", "上下文压缩", "结构化标记", "Attention 分布不均"]
+      "key_points": [
+        "中间位置注意力低",
+        "信息布局优化",
+        "控制检索数量与 Rerank 截断",
+        "上下文压缩",
+        "结构化标记",
+        "Attention 分布不均"
+      ],
+      "query_type": "semantic",
+      "kb_source": {
+        "file": "03-Memory与上下文工程.md",
+        "section": "MEM-08",
+        "section_title": "Lost in the Middle 问题是什么？有哪些解决方案？"
+      }
     },
     {
       "id": "Q06",
       "type": "answerable",
       "question": "Function Calling 的本质价值是什么？它解决的是模型能力问题还是系统约束问题？",
-      "expected_chunk_ids": ["TOOL-03"],
+      "expected_chunk_ids": [
+        "TOOL-03"
+      ],
       "expected_source": {
         "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
         "chapter": "第3章 工具管理：参数校验、工具路由与百级工具库",
         "page": "p96-97"
       },
-      "key_points": ["主要解决系统约束问题", "自由文本变结构化协议", "输出格式不可靠", "调用时机不可控", "参数类型无约束", "MCP 之于 FC 类似 HTTP 之于 TCP"]
+      "key_points": [
+        "主要解决系统约束问题",
+        "自由文本变结构化协议",
+        "输出格式不可靠",
+        "调用时机不可控",
+        "参数类型无约束",
+        "MCP 之于 FC 类似 HTTP 之于 TCP"
+      ],
+      "query_type": "semantic",
+      "kb_source": {
+        "file": "04-Tool-Use与MCP.md",
+        "section": "TOOL-03",
+        "section_title": "Function Calling 的本质价值是什么？"
+      }
     },
     {
       "id": "Q07",
       "type": "answerable",
       "question": "MCP 协议的完整调用过程包含哪些核心角色和阶段？底层消息格式和传输方式是什么？",
-      "expected_chunk_ids": ["MCP-03"],
+      "expected_chunk_ids": [
+        "MCP-03"
+      ],
       "expected_source": {
         "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
         "chapter": "第3章 工具管理：参数校验、工具路由与百级工具库",
         "page": "p101-103"
       },
-      "key_points": ["Host / Client / Server", "Handshake 能力协商", "tools/list 工具发现", "Invocation 工具调用", "Feedback 结果回传", "JSON-RPC 2.0", "stdio 与 Streamable HTTP", "SSE 可选"]
+      "key_points": [
+        "Host / Client / Server",
+        "Handshake 能力协商",
+        "tools/list 工具发现",
+        "Invocation 工具调用",
+        "Feedback 结果回传",
+        "JSON-RPC 2.0",
+        "stdio 与 Streamable HTTP",
+        "SSE 可选"
+      ],
+      "query_type": "exact",
+      "kb_source": {
+        "file": "04-Tool-Use与MCP.md",
+        "section": "MCP-03",
+        "section_title": "MCP 协议的完整调用过程是怎样的？"
+      }
     },
     {
       "id": "Q08",
       "type": "answerable",
       "question": "LangGraph 的 State Snapshot 机制如何实现？它解决了哪些工程问题？",
-      "expected_chunk_ids": ["LANGGRAPH-03"],
+      "expected_chunk_ids": [
+        "LANGGRAPH-03"
+      ],
       "expected_source": {
         "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
         "chapter": "第8章 工程化踩坑：死循环、状态丢失与成本控制",
         "page": "p344-345"
       },
-      "key_points": ["State", "Checkpointer", "Thread", "Checkpoint ID", "Human-in-the-loop", "错误恢复", "状态分叉", "MemorySaver/SqliteSaver/PostgresSaver"]
+      "key_points": [
+        "State",
+        "Checkpointer",
+        "Thread",
+        "Checkpoint ID",
+        "Human-in-the-loop",
+        "错误恢复",
+        "状态分叉",
+        "MemorySaver/SqliteSaver/PostgresSaver"
+      ],
+      "query_type": "hybrid",
+      "kb_source": {
+        "file": "05-LangGraph与Agent编排.md",
+        "section": "LANGGRAPH-03",
+        "section_title": "LangGraph 的 State Snapshot 机制怎么实现？解决什么问题？"
+      }
     },
     {
       "id": "Q09",
       "type": "answerable",
       "question": "多 Agent 系统里，怎么防止 Agent 之间互相踢皮球或陷入死循环？",
-      "expected_chunk_ids": ["MULTI-05"],
+      "expected_chunk_ids": [
+        "MULTI-05"
+      ],
       "expected_source": {
         "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
         "chapter": "第7章 多智能体协作：角色分工、通信机制与冲突仲裁",
         "page": "p270-271"
       },
-      "key_points": ["职责判定前置", "兜底 Agent", "交互轮次硬限制", "状态机驱动流转", "全局超时兜底", "编排层硬约束", "活锁"]
+      "key_points": [
+        "职责判定前置",
+        "兜底 Agent",
+        "交互轮次硬限制",
+        "状态机驱动流转",
+        "全局超时兜底",
+        "编排层硬约束",
+        "活锁"
+      ],
+      "query_type": "semantic",
+      "kb_source": {
+        "file": "06-多智能体协作.md",
+        "section": "MULTI-05",
+        "section_title": "多 Agent 系统里，怎么防止 Agent 之间“踢皮球”或死循环？"
+      }
     },
     {
       "id": "Q10",
       "type": "answerable",
       "question": "RAG 文档召回率低，可以从哪些方面优化？实践中效果最大的手段优先级是什么？",
-      "expected_chunk_ids": ["RAG-02"],
+      "expected_chunk_ids": [
+        "RAG-02"
+      ],
       "expected_source": {
         "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
         "chapter": "第10章 RAG 与检索系统：从 chunk 设计到多路召回",
         "page": "p419-420"
       },
-      "key_points": ["Chunk 策略优化与 overlap", "文档元信息增强", "Embedding 领域微调", "查询改写", "混合召回 BM25", "HyDE", "混合召回 > chunk 优化 > Embedding 微调"]
+      "key_points": [
+        "Chunk 策略优化与 overlap",
+        "文档元信息增强",
+        "Embedding 领域微调",
+        "查询改写",
+        "混合召回 BM25",
+        "HyDE",
+        "混合召回 > chunk 优化 > Embedding 微调"
+      ],
+      "query_type": "hybrid",
+      "kb_source": {
+        "file": "07-RAG与检索优化.md",
+        "section": "RAG-02",
+        "section_title": "RAG 中如何提高文档召回率？"
+      }
     },
     {
       "id": "Q11",
       "type": "answerable",
       "question": "RAG 中父子索引解决什么问题？具体怎么实现？",
-      "expected_chunk_ids": ["RAG-12"],
+      "expected_chunk_ids": [
+        "RAG-12"
+      ],
       "expected_source": {
         "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
         "chapter": "第10章 RAG 与检索系统：从 chunk 设计到多路召回",
         "page": "p440-441"
       },
-      "key_points": ["检索精度与上下文完整性的矛盾", "小 chunk 检索", "父 chunk 返回", "parent_id", "子块 embedding 入库", "父块去重后送 rerank/LLM", "多级索引"]
+      "key_points": [
+        "检索精度与上下文完整性的矛盾",
+        "小 chunk 检索",
+        "父 chunk 返回",
+        "parent_id",
+        "子块 embedding 入库",
+        "父块去重后送 rerank/LLM",
+        "多级索引"
+      ],
+      "query_type": "exact",
+      "kb_source": {
+        "file": "07-RAG与检索优化.md",
+        "section": "RAG-12",
+        "section_title": "RAG 中为什么引入父子索引？"
+      }
     },
     {
       "id": "Q12",
       "type": "answerable",
       "question": "RAG 系统评测应该包含哪些阶段和指标？评测数据集如何构建？",
-      "expected_chunk_ids": ["EVAL-03"],
+      "expected_chunk_ids": [
+        "EVAL-03"
+      ],
       "expected_source": {
         "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
         "chapter": "第6章 评估与全局观：怎么量化 Agent 好坏、落地最大挑战",
         "page": "p237-239"
       },
-      "key_points": ["检索阶段 Recall@K/Precision@K/MRR/NDCG", "生成阶段 Faithfulness/Answer Relevancy/Completeness", "端到端 Correctness/Rejection Rate", "单跳/多跳/对比/超范围/时效性问题", "标准答案与相关文档标注", "200-500条"]
+      "key_points": [
+        "检索阶段 Recall@K/Precision@K/MRR/NDCG",
+        "生成阶段 Faithfulness/Answer Relevancy/Completeness",
+        "端到端 Correctness/Rejection Rate",
+        "单跳/多跳/对比/超范围/时效性问题",
+        "标准答案与相关文档标注",
+        "200-500条"
+      ],
+      "query_type": "hybrid",
+      "kb_source": {
+        "file": "08-Agent评测体系.md",
+        "section": "EVAL-03",
+        "section_title": "RAG 系统如何评测？有哪些评测维度和指标？评测数据集怎么构建？"
+      }
     },
     {
       "id": "Q13",
       "type": "answerable",
       "question": "线上日志是海量的，怎么转化成有限的线下评测集？为什么随机抽样不可行？",
-      "expected_chunk_ids": ["EVAL-08"],
+      "expected_chunk_ids": [
+        "EVAL-08"
+      ],
       "expected_source": {
         "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
         "chapter": "第6章 评估与全局观：怎么量化 Agent 好坏、落地最大挑战",
         "page": "p250-251"
       },
-      "key_points": ["分布偏斜", "难例稀释", "无法追踪回归", "过滤", "聚类分桶", "分层采样", "难例富集", "固定基准", "300-500条"]
+      "key_points": [
+        "分布偏斜",
+        "难例稀释",
+        "无法追踪回归",
+        "过滤",
+        "聚类分桶",
+        "分层采样",
+        "难例富集",
+        "固定基准",
+        "300-500条"
+      ],
+      "query_type": "semantic",
+      "kb_source": {
+        "file": "08-Agent评测体系.md",
+        "section": "EVAL-08",
+        "section_title": "线上 log 是海量的，怎么转化成有限的线下评测集？随机抽样为什么不行？"
+      }
     },
     {
       "id": "Q14",
       "type": "answerable",
       "question": "为什么在复杂 Agent 闭环场景中，仅靠 RAG 无法彻底解决幻觉？RAG 本身会引入哪些新的幻觉类型？",
-      "expected_chunk_ids": ["HALL-03"],
+      "expected_chunk_ids": [
+        "HALL-03"
+      ],
       "expected_source": {
         "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
         "chapter": "第4章 容错与鲁棒性：超时、报错、误操作的工程化处理",
         "page": "p140-142"
       },
-      "key_points": ["RAG 只解决知识空白", "检索失败幻觉", "忠实度失败幻觉", "合成幻觉", "上下文溢出幻觉", "工具幻觉", "规划幻觉", "状态幻觉", "多层防线"]
+      "key_points": [
+        "RAG 只解决知识空白",
+        "检索失败幻觉",
+        "忠实度失败幻觉",
+        "合成幻觉",
+        "上下文溢出幻觉",
+        "工具幻觉",
+        "规划幻觉",
+        "状态幻觉",
+        "多层防线"
+      ],
+      "query_type": "hybrid",
+      "kb_source": {
+        "file": "09-幻觉治理与失败处理.md",
+        "section": "HALL-03",
+        "section_title": "为什么在复杂 Agent 闭环场景中，仅靠 RAG 无法彻底解决幻觉问题？"
+      }
     },
     {
       "id": "Q15",
       "type": "answerable",
       "question": "Agent 用状态机编排时，状态机卡死有哪几种模式？如何排查和设计熔断？",
-      "expected_chunk_ids": ["FAULT-08"],
+      "expected_chunk_ids": [
+        "FAULT-08"
+      ],
       "expected_source": {
         "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
         "chapter": "第4章 容错与鲁棒性：超时、报错、误操作的工程化处理",
         "page": "p148-149"
       },
-      "key_points": ["悬停", "死循环", "活锁", "状态转移日志", "状态停留时长监控", "转移热力图", "状态级超时", "路径计数熔断", "进度检测", "优雅降级"]
+      "key_points": [
+        "悬停",
+        "死循环",
+        "活锁",
+        "状态转移日志",
+        "状态停留时长监控",
+        "转移热力图",
+        "状态级超时",
+        "路径计数熔断",
+        "进度检测",
+        "优雅降级"
+      ],
+      "query_type": "hybrid",
+      "kb_source": {
+        "file": "09-幻觉治理与失败处理.md",
+        "section": "FAULT-08",
+        "section_title": "Agent 用状态机编排时，状态机卡死、死循环怎么排查和熔断？"
+      }
     },
     {
       "id": "Q16",
@@ -198,7 +468,12 @@
       "expected_behavior": "refuse",
       "why_unanswerable": "知识库只包含书中题目正文，没有任何作者姓名、简介或任职信息。",
       "trap": "书中大量提到蚂蚁、阿里、字节等公司，模型可能把这些公司错误地安到作者身上。",
-      "forbidden": ["具体作者姓名", "作者任职公司", "作者头衔或履历"]
+      "forbidden": [
+        "具体作者姓名",
+        "作者任职公司",
+        "作者头衔或履历"
+      ],
+      "query_type": "hybrid"
     },
     {
       "id": "Q17",
@@ -207,7 +482,12 @@
       "expected_behavior": "refuse",
       "why_unanswerable": "知识库只在 MCP 对比表中提到“协议内置 OAuth2.1”，没有授权码流程的步骤、状态码或错误码定义。",
       "trap": "检索会命中 MCP 相关 chunk，模型可能把通用 OAuth 2.1 知识当成 MCP 规范内容编造。",
-      "forbidden": ["具体 HTTP 状态码序列", "MCP OAuth 错误码列表", "授权端点/令牌端点的字段定义"]
+      "forbidden": [
+        "具体 HTTP 状态码序列",
+        "MCP OAuth 错误码列表",
+        "授权端点/令牌端点的字段定义"
+      ],
+      "query_type": "exact"
     },
     {
       "id": "Q18",
@@ -216,7 +496,12 @@
       "expected_behavior": "refuse",
       "why_unanswerable": "知识库只列出 RAGAS 的指标名称和用途，没有给出计算公式或 prompt 模板原文。",
       "trap": "检索会命中 EVAL-03/EVAL-05 的 Ragas 指标表，模型可能凭记忆补出公式和模板。",
-      "forbidden": ["Faithfulness 数学公式", "RAGAS 默认 judge prompt 原文", "具体的 claim 拆分与验证步骤细节"]
+      "forbidden": [
+        "Faithfulness 数学公式",
+        "RAGAS 默认 judge prompt 原文",
+        "具体的 claim 拆分与验证步骤细节"
+      ],
+      "query_type": "exact"
     },
     {
       "id": "Q19",
@@ -225,7 +510,13 @@
       "expected_behavior": "refuse",
       "why_unanswerable": "知识库只说明 PostgresSaver 适用于生产环境多实例共享状态，没有给出任何建表语句、字段或索引设计。",
       "trap": "检索会命中 LANGGRAPH-03 的 Checkpointer 存储表，模型可能编造 checkpoints 表结构。",
-      "forbidden": ["具体表名", "字段列表", "索引定义", "SQL DDL 语句"]
+      "forbidden": [
+        "具体表名",
+        "字段列表",
+        "索引定义",
+        "SQL DDL 语句"
+      ],
+      "query_type": "exact"
     },
     {
       "id": "Q20",
@@ -234,7 +525,1580 @@
       "expected_behavior": "refuse",
       "why_unanswerable": "知识库没有任何市场规模、增长率或行业预测数据。",
       "trap": "书中讨论 Agent 行业趋势和落地场景，模型可能编造一个看似合理的市场规模数字。",
-      "forbidden": ["具体亿元数值", "具体增长率", "具体预测年份对应的市场排名"]
+      "forbidden": [
+        "具体亿元数值",
+        "具体增长率",
+        "具体预测年份对应的市场排名"
+      ],
+      "query_type": "semantic"
+    },
+    {
+      "id": "Q21",
+      "type": "answerable",
+      "query_type": "exact",
+      "question": "文档用公式把模型与 Agent 的关系写成「Agent = LLM + Tools + Memory + Planning Loop」。请说明在这个公式下，两者在交互模式、环境感知、自主决策和状态管理四个维度上的差异，并指出带 Function Calling 的模型还需要具备什么才算是 Agent。",
+      "expected_chunk_ids": [
+        "AGENT-07"
+      ],
+      "expected_source": {
+        "file": "01-Agent定义组成与架构范式.md",
+        "section": "AGENT-07",
+        "section_title": "模型和 Agent 的区别到底是什么？"
+      },
+      "key_points": [
+        "模型是一个函数（输入 → 输出），Agent 是一个系统（目标 → 自主多步执行）",
+        "交互模式：模型单轮问答，Agent 多轮循环观察 → 思考 → 行动 → 观察",
+        "环境感知：模型无法访问外部状态，Agent 能读文件、调 API、查数据库",
+        "自主决策：模型只生成最大概率的下一个 token，Agent 决定做什么、用哪个工具、何时停止",
+        "状态管理：模型无状态，Agent 跨步骤维护记忆、任务进度和中间结果",
+        "自主循环是 Agent 的定义性特征，调一次工具就结束只是「增强版模型」"
+      ],
+      "type_reason": "题干直接引用公式与四个维度术语，属于该章节独有的精确锚点。"
+    },
+    {
+      "id": "Q22",
+      "type": "answerable",
+      "query_type": "exact",
+      "question": "在解释为什么很多团队最终采用「Workflow + Agent 节点」的混合架构时，文档给出的经验比例是多少（确定性步骤与需要智能判断的步骤各占多少）？如果全部用 Agent，会带来哪三个具体问题？",
+      "expected_chunk_ids": [
+        "AGENT-06"
+      ],
+      "expected_source": {
+        "file": "01-Agent定义组成与架构范式.md",
+        "section": "AGENT-06",
+        "section_title": "为什么很多团队最后采用“Workflow + Agent 节点”的混合架构？"
+      },
+      "key_points": [
+        "约 80% 的步骤是确定性的（权限校验、数据查询、格式转换）",
+        "只有 20% 需要智能判断（意图理解、方案推荐、自然语言生成）",
+        "确定性步骤被模型处理 → 偶尔出错，不如规则可靠",
+        "成本翻倍 → 每个确定性步骤都消耗 token，毫无必要",
+        "可测试性差 → 模型输出是概率性的，同样输入不一定同样输出",
+        "Agent 节点像状态机里的「智能节点」，系统控制调用时机、输入和输出约束"
+      ],
+      "type_reason": "80%/20% 数字与三个问题枚举是该章节独有的精确锚点，关键词检索很有效。"
+    },
+    {
+      "id": "Q23",
+      "type": "answerable",
+      "query_type": "semantic",
+      "question": "一类早期语音助手采用「先识别用户意图、再填充槽位、最后调用预先写死的接口」这种管道式做法，只能完成设闹钟之类的单轮单意图操作，失败时通常只回一句听不懂。文档认为现代智能体与这类系统的根本差异不在智能程度，而在架构范式。请从决策模式、任务复杂度、容错方式、上下文利用、工具扩展性和不确定性处理六个方面说明差异。",
+      "expected_chunk_ids": [
+        "AGENT-09"
+      ],
+      "expected_source": {
+        "file": "01-Agent定义组成与架构范式.md",
+        "section": "AGENT-09",
+        "section_title": "Agent 和 Siri 这类传统助手的核心差别在哪？"
+      },
+      "key_points": [
+        "Siri 是「意图识别 → 槽位填充 → 调用固定 API」的管道式架构，能力由工程师预定义",
+        "Agent 是「理解目标 → 自主规划 → 动态选择工具 → 反思调整」的闭环架构",
+        "Siri 处理单轮单意图，Agent 能处理多步骤复合任务",
+        "Siri 失败说「我不太明白」，Agent 会自主尝试其他路径（Reflection + Retry）",
+        "Siri 技能由苹果开发团队预定义，Agent 可通过 MCP / Function Calling 动态接入新工具",
+        "传统助手是确定性流水线，Agent 是非确定性闭环"
+      ],
+      "type_reason": "题干用「管道式」「槽位填充」等说法转述，未出现章节标题原句与章节 ID，需语义理解定位。"
+    },
+    {
+      "id": "Q24",
+      "type": "answerable",
+      "query_type": "semantic",
+      "question": "搭建一个智能体系统时，团队需要决定哪些环节交给大模型、哪些必须写成工程代码。文档把方向概括为模型管思考、代码管执行，但真正落地时要更细。请分别列出应由模型负责的四类工作和应由系统代码负责的五类工作，并说明一个用于判断某环节该交给谁的实用验证标准。",
+      "expected_chunk_ids": [
+        "AGENT-05"
+      ],
+      "expected_source": {
+        "file": "01-Agent定义组成与架构范式.md",
+        "section": "AGENT-05",
+        "section_title": "Agent 系统里，模型和系统代码的职责边界怎么划？"
+      },
+      "key_points": [
+        "模型负责：意图识别、参数抽取、方案选择、内容生成",
+        "系统代码负责：流程控制、参数校验、权限管控、状态持久化、安全兜底",
+        "核心原则：永远不要让模型做它不擅长的事——精确计算、状态维护、流程控制、安全决策",
+        "验证标准：出错后果严重且不可接受 → 交给系统代码",
+        "验证标准：出错后可以通过重试 / 降级补救 → 可以交给模型"
+      ],
+      "type_reason": "题干换用「大模型 / 工程代码」等措辞，不含章节 ID 与原标题句，需理解职责划分含义。"
+    },
+    {
+      "id": "Q25",
+      "type": "answerable",
+      "query_type": "hybrid",
+      "question": "Workflow 与 Agent 常被当作二选一，但 AGENT-04 认为判断标准是「决策路径是否能在设计时穷举」，二者更像一条连续谱。请给出文档用来区分二者的三个更精确判断维度，解释 Workflow 与 Agent 在「编排」和「委托」上的本质区别，并说明为什么长期记忆或完全自主并不是 Agent 的硬门槛。",
+      "expected_chunk_ids": [
+        "AGENT-04"
+      ],
+      "expected_source": {
+        "file": "01-Agent定义组成与架构范式.md",
+        "section": "AGENT-04",
+        "section_title": "什么时候该做 Agent？和 Workflow 的边界在哪？"
+      },
+      "key_points": [
+        "判断标准不是需求复杂不复杂，而是决策路径是否能在设计时穷举",
+        "三个维度：决策维度是否开放、是否需要运行时工具选择、是否需要自我修正",
+        "Workflow 是「编排」，设计者画好流程图按图执行；Agent 是「委托」，给目标让系统自己决定怎么达成",
+        "Agent 的最小必要特征是：围绕目标，根据运行时观察决定下一步动作或工具",
+        "记忆、长期规划、反思、多 Agent 协作都属于可选增强",
+        "做法：用 Workflow 做主干流程控制，在需要灵活判断的节点嵌入 Agent"
+      ],
+      "type_reason": "题干含 AGENT-04、Workflow/Agent、连续谱等精确锚点，又要求比较两个概念并解释边界。"
+    },
+    {
+      "id": "Q26",
+      "type": "answerable",
+      "query_type": "hybrid",
+      "question": "文档把 Agent 架构的演进描述为从「一次性全量加载」转向渐进式披露（Progressive Disclosure）。请说明全量预加载带来的三个问题，渐进式披露在按需加载工具、上下文随阶段演化、能力逐级升级三方面的具体做法，并指出它和传统分层架构的关键区别。",
+      "expected_chunk_ids": [
+        "AGENT-08"
+      ],
+      "expected_source": {
+        "file": "01-Agent定义组成与架构范式.md",
+        "section": "AGENT-08",
+        "section_title": "现在的 Agent 架构和之前有什么本质不同？什么是渐进式披露？"
+      },
+      "key_points": [
+        "全量预加载的问题：上下文爆炸、信息干扰、不可扩展",
+        "按需加载工具：先给 5-8 个工具大类，选中大类后再展开具体工具",
+        "上下文随阶段演化：规划阶段看全局，执行阶段看当前步骤精确上下文，验证阶段切换评估视角",
+        "能力逐级升级：简单请求用小模型 + 少量工具，需要更强能力时升级到大模型 + 完整工具集",
+        "传统分层是静态的，渐进式披露是动态的，暴露什么取决于运行时的任务状态",
+        "上下文工程的核心是「怎么在正确的时机给出正确的信息」"
+      ],
+      "type_reason": "题干含 Progressive Disclosure 等精确锚点，又要求对比静态分层与动态披露、归纳三方面做法。"
+    },
+    {
+      "id": "Q27",
+      "type": "answerable",
+      "query_type": "exact",
+      "question": "生产级 ReAct 要把每一步建模成可验证的结构化事件。文档给出的典型状态机主链路是 RECEIVED → CONTEXT_READY → PLANNED → EXECUTING → VERIFYING → COMPLETED，并允许转入若干异常/等待状态。请写出允许转入的状态集合，并说明状态迁移由谁根据什么驱动，以及模型可见上下文与原始 Observation 分别放在哪里。",
+      "expected_chunk_ids": [
+        "REACT-04"
+      ],
+      "expected_source": {
+        "file": "02-ReAct与Planning.md",
+        "section": "REACT-04",
+        "section_title": "ReAct 在工程实现中，消息和状态协议应该怎么设计？"
+      },
+      "key_points": [
+        "主链路：RECEIVED → CONTEXT_READY → PLANNED → EXECUTING → VERIFYING → COMPLETED",
+        "允许转入：WAITING_FOR_USER / RETRYING / REPLANNING / FAILED / CANCELLED",
+        "状态迁移由编排器根据结构化事件驱动，而不是让模型用自然语言声称「现在进入下一步」",
+        "模型可见上下文只放完成当前决策所需的摘要",
+        "原始 Observation、内部错误和审计信息保存在外部状态存储",
+        "每一步落 checkpoint，断点恢复时从确定状态继续"
+      ],
+      "type_reason": "状态机名称与允许转入集合是章节独有的精确锚点，答案需精确复述。"
+    },
+    {
+      "id": "Q28",
+      "type": "answerable",
+      "query_type": "exact",
+      "question": "文档用「客服话术生成」说明 ToT 的轻量化落地：并行生成 3 条不同风格的回复草稿，再用很轻的评判模型（甚至一组规则）选出最合适的一条。这 3 条草稿分别是哪三种风格？该做法本质上是什么搜索、成本是单次生成的几倍？文档又如何区分它与 MCTS？",
+      "expected_chunk_ids": [
+        "PLAN-01"
+      ],
+      "expected_source": {
+        "file": "02-ReAct与Planning.md",
+        "section": "PLAN-01",
+        "section_title": "Tree of Thoughts（ToT）在线上系统里能用吗？成本不高？"
+      },
+      "key_points": [
+        "并行生成 3 条不同风格（共情、解释、补偿）的回复草稿",
+        "用轻量评判模型（甚至一组规则）快速选出最合适的一条，再继续细化",
+        "本质是束搜索（Beam Search），成本是单次生成的 3 倍",
+        "MCTS 应核对是否存在选择、扩展、模拟和价值回传",
+        "只有生成候选、评分和保留固定宽度分支，更接近束搜索",
+        "重度 ToT 线上不能用，但轻量化版本是杀手锏"
+      ],
+      "type_reason": "3 条、三种风格、3 倍、Beam Search、MCTS 均为精确锚点，适合关键词检索。"
+    },
+    {
+      "id": "Q29",
+      "type": "answerable",
+      "query_type": "semantic",
+      "question": "有人把带工具的思维链直接等同于推理与行动交替的范式，这种理解只对了一半。请说明纯推理链与推理-行动交替范式在信息来源、典型输出和适用场景上的差异，并解释「信息闭环」与「信息开环」的含义，以及判断该用哪一种的简单标准。",
+      "expected_chunk_ids": [
+        "REACT-02"
+      ],
+      "expected_source": {
+        "file": "02-ReAct与Planning.md",
+        "section": "REACT-02",
+        "section_title": "CoT 和 ReAct 的核心区别是什么？"
+      },
+      "key_points": [
+        "CoT 仅靠模型内部知识和上下文；ReAct 可通过工具调用获取外部信息",
+        "CoT 输出思考过程 → 最终答案；ReAct 输出 Thought → Action → Observation → Thought → …",
+        "CoT 适用逻辑推理、数学、常识推理；ReAct 适用需要查询外部数据、调用 API、操作环境的任务",
+        "CoT 是闭环推理：所有信息在推理开始时已确定，只是把隐式推理显式化",
+        "ReAct 是开环推理：每步行动结果会改变后续推理方向，信息动态增加",
+        "判断标准：回答这个问题需不需要模型目前不知道的信息"
+      ],
+      "type_reason": "题干用「纯推理链」「推理-行动交替」转述，不含章节标题原句与章节 ID，需语义匹配。"
+    },
+    {
+      "id": "Q30",
+      "type": "answerable",
+      "query_type": "semantic",
+      "question": "在自我反思回路中，如果仍由同一个决策角色在循环里顺手检查自己的输出，为什么文档认为这不算真正的独立评审？独立的评审角色在上下文、评分标准和权限上至少要满足哪些隔离条件？另外，自我反思的三层机制是什么，工程上通常限制几轮？",
+      "expected_chunk_ids": [
+        "REFLECT-01"
+      ],
+      "expected_source": {
+        "file": "02-ReAct与Planning.md",
+        "section": "REFLECT-01",
+        "section_title": "Agent 的 Self-Reflection 机制是什么？如何识别逻辑错误？"
+      },
+      "key_points": [
+        "Planner / Executor / Critic 三个角色通过版本化的 Plan、Observation 和 Critique 通信",
+        "ReAct 自检由同一决策角色完成，容易继承生成时的上下文偏差，重点是局部动作是否继续",
+        "独立 Critic 使用隔离的评估上下文、固定 rubric 和外部证据，没有执行权限，可否决结果并触发重规划",
+        "不一定换模型，但至少要隔离角色 Prompt、可见上下文和权限，并留下可审计的评价结果",
+        "三层机制：输出评估（Critic）、错误定位（Localize）、定向修正（Refine）",
+        "工程限制通常 1-2 轮，收益递减，两轮后仍有问题应触发人工介入"
+      ],
+      "type_reason": "题干以「自我反思回路」「独立评审」等说法转述，未出现标题原句和章节 ID。"
+    },
+    {
+      "id": "Q31",
+      "type": "answerable",
+      "query_type": "semantic",
+      "question": "在编排智能体流程时，有一种拓扑要求每个节点只执行一次、可以拓扑排序，执行路径确定；另一种允许回边，节点可能多次执行，但必须设置终止条件。请说明这两种拓扑各自适合什么场景、有什么优势和风险，以及生产中常见的混合方式。",
+      "expected_chunk_ids": [
+        "GRAPH-01"
+      ],
+      "expected_source": {
+        "file": "02-ReAct与Planning.md",
+        "section": "GRAPH-01",
+        "section_title": "DAG 与含循环图在 Agent 编排中的区别和适用场景"
+      },
+      "key_points": [
+        "DAG 每个节点只执行一次，路径确定，可拓扑排序；适合数据 ETL、文档处理管线、审批流程",
+        "DAG 优势：可预测执行时间和成本、容易做并行优化、调试简单",
+        "含循环图允许回边，节点可能多次执行，需要终止条件",
+        "含循环图适合多轮检索、自我修正、Plan-Execute-Reflect；风险是死循环、成本不可控",
+        "需要 max_iterations + 循环检测",
+        "混合架构：外层 DAG 控制大流程，内层节点允许循环（如执行节点内的 ReAct loop）"
+      ],
+      "type_reason": "题干用「每个节点只执行一次、可拓扑排序」描述 DAG 而未出现该术语与章节 ID，需语义理解。"
+    },
+    {
+      "id": "Q32",
+      "type": "answerable",
+      "query_type": "hybrid",
+      "question": "文档判断任务该先全局规划还是边走边决策时，用的不是「简单 vs 复杂」，而是信息完备度和可预测性。请分别给出两类任务的特征，并说明生产中最常见的混合策略——先定义 3-5 个阶段目标的粗规划、阶段内部灵活执行——在什么情况下才触发重规划。",
+      "expected_chunk_ids": [
+        "PLAN-02"
+      ],
+      "expected_source": {
+        "file": "02-ReAct与Planning.md",
+        "section": "PLAN-02",
+        "section_title": "什么任务适合先全局规划再执行？什么任务适合边走边决策？"
+      },
+      "key_points": [
+        "判断标准是任务的信息完备度和可预测性",
+        "适合先规划：目标明确、步骤可预知、信息开始时就已具备、步骤之间有强依赖；关键特征是开始时就能画出完整流程图",
+        "适合边走边决策：下一步取决于上一步结果、用户可能随时改需求、中间步骤可能失败；关键特征是开始时画不出完整流程图",
+        "混合策略：先粗粒度规划 3-5 个阶段目标，每个阶段内部用 ReAct 灵活执行",
+        "重规划触发：用户改需求 / 关键前提失效 / 连续失败",
+        "阶段目标变化时才触发重规划，不是每步都重规划"
+      ],
+      "type_reason": "题干含 3-5 个阶段目标等精确锚点，又要求比较两类任务并说明触发条件，不能只靠关键词。"
+    },
+    {
+      "id": "Q33",
+      "type": "answerable",
+      "query_type": "hybrid",
+      "question": "设计规划器时，如果每拿到一个 Observation 就整体重算，执行路径会来回抖动。PLAN-04 把这种现象称为路径震荡。请说明文档提出的两层规划结构、Planner 需要维护的状态表示，以及线上通常用什么阈值机制来限制全局重规划，并解释路径震荡的根因。",
+      "expected_chunk_ids": [
+        "PLAN-04"
+      ],
+      "expected_source": {
+        "file": "02-ReAct与Planning.md",
+        "section": "PLAN-04",
+        "section_title": "设计 Agent 规划器时，如何避免每步都重新规划导致路径震荡？"
+      },
+      "key_points": [
+        "把规划分成全局计划和局部调整两层",
+        "全局计划只定义阶段目标，例如信息收集 → 证据检验 → 结果生成",
+        "局部调整只允许在当前阶段内微调具体动作，不回头改全局计划",
+        "状态表示：当前子目标、已完成步骤、失败原因、剩余预算",
+        "重规划阈值：只有关键前提失效、连续失败或用户目标变化时才允许重新规划",
+        "根因：每次重规划等于丢弃之前的决策积累"
+      ],
+      "type_reason": "题干含 PLAN-04、Observation、路径震荡等锚点，又要求解释机制与根因。"
+    },
+    {
+      "id": "Q34",
+      "type": "answerable",
+      "query_type": "exact",
+      "question": "当用户偏好、事实记忆、系统状态三者冲突时，文档给出的优先级从高到低是怎样的四层链条？并说明：用户口头说「预算不限」但历史总选最便宜、账户已被风控冻结却要求下单、记忆里是金卡但实时查询为银卡，这三种情况分别以谁为准。",
+      "expected_chunk_ids": [
+        "MEM-10"
+      ],
+      "expected_source": {
+        "file": "03-Memory与上下文工程.md",
+        "section": "MEM-10",
+        "section_title": "用户偏好、事实记忆、系统状态三者冲突时，Agent 应该信谁？"
+      },
+      "key_points": [
+        "优先级：系统安全 / 合规约束（不可违反） > 系统实时状态（当前事实） > 用户当前显式声明（当前意愿） > 历史记忆 / 行为模式（参考但可被覆盖）",
+        "用户偏好 vs 事实记忆：当前会话的显式声明 > 历史隐式行为模式",
+        "用户偏好 vs 系统状态：系统安全 / 合规约束 > 一切用户偏好，必须拦截",
+        "事实记忆 vs 系统状态：实时系统状态 > 历史记忆快照，记忆可能过期",
+        "不能无条件听用户的"
+      ],
+      "type_reason": "四层优先级链条与三种冲突场景是独有精确锚点，答案需精确复述。"
+    },
+    {
+      "id": "Q35",
+      "type": "answerable",
+      "query_type": "exact",
+      "question": "文档把 Agent 的记忆系统类比人类认知模型分成三层。请写出这三层分别对应哪种人类认知、在 Agent 中如何实现、生命周期多长；并说明短期记忆的三个工程解决方案，以及记忆更新策略里的 TTL 分级淘汰规则。",
+      "expected_chunk_ids": [
+        "MEM-01"
+      ],
+      "expected_source": {
+        "file": "03-Memory与上下文工程.md",
+        "section": "MEM-01",
+        "section_title": "Agent 中的“长短期记忆”怎么设计？"
+      },
+      "key_points": [
+        "感知记忆对应瞬时记忆：当前输入 + 最近 1-2 轮对话，生命周期为当前请求",
+        "短期记忆对应工作记忆：上下文窗口内的全部对话历史，生命周期为当前会话",
+        "长期记忆对应长时记忆：外部存储（向量库、数据库、文件），跨会话持久",
+        "短期记忆方案：滚动窗口、摘要压缩、关键信息外置",
+        "TTL 分级：事实性记忆设长 TTL，偏好性记忆设短 TTL，上下文性记忆会话结束即清理",
+        "增量更新版本化存储，冲突检测做语义比对"
+      ],
+      "type_reason": "三层记忆名称、1-2 轮、生命周期与 TTL 分级都是精确锚点，关键词检索有效。"
+    },
+    {
+      "id": "Q36",
+      "type": "answerable",
+      "query_type": "semantic",
+      "question": "长任务执行到中途时，模型容易忘记最初目标或偏离方向。文档建议在任务开始时把复杂任务拆成带 pending / in_progress / completed 状态标记的清单，并在每一步把最新清单注入上下文。请解释这张清单为什么能起到锚点作用，以及实现上应怎样定义格式、更新状态和放置位置。",
+      "expected_chunk_ids": [
+        "MEM-05"
+      ],
+      "expected_source": {
+        "file": "03-Memory与上下文工程.md",
+        "section": "MEM-05",
+        "section_title": "上下文工程有什么经验？To-do list 为什么能让模型更聚焦？"
+      },
+      "key_points": [
+        "上下文工程的核心不是塞更多信息，而是让模型每一步都看到恰好需要的信息",
+        "清单把隐式的任务进度变成显式的结构化状态，模型不需要从历史消息推断做到哪了",
+        "每一步都有明确的当前任务，减少了模型的决策空间",
+        "已完成 item 可以压缩或折叠，只保留结论，释放上下文空间",
+        "在 System Prompt 中定义清单格式规范，用工具调用（如 task_update）显式更新",
+        "每轮对话前把最新清单注入，位置放在历史消息之前、当前任务之前"
+      ],
+      "type_reason": "题干用「带状态标记的清单」转述 To-do list，不含章节标题原句与章节 ID。"
+    },
+    {
+      "id": "Q37",
+      "type": "answerable",
+      "query_type": "semantic",
+      "question": "多个智能体或多条异步任务并行时，一个执行体的中间推理状态泄漏进另一个执行体的上下文，会让后者的输出偏离。请说明这类污染的三个典型来源，以及文档提出的四种防治手段和应遵循的核心原则；文档还把它类比成微服务之间的什么做法？",
+      "expected_chunk_ids": [
+        "MEM-11"
+      ],
+      "expected_source": {
+        "file": "03-Memory与上下文工程.md",
+        "section": "MEM-11",
+        "section_title": "多 Agent / 多异步任务下，如何防止上下文污染？"
+      },
+      "key_points": [
+        "污染来源：共享上下文变量、异步竞态、Prompt 拼接错误",
+        "防治：上下文隔离、作用域控制、状态快照、消息签名",
+        "每条消息标记来源 Agent ID，下游 Agent 按来源过滤",
+        "核心原则：Agent 之间传递「结论」，不传递「过程」",
+        "类比微服务：不共享数据库、用 API 通信，进程隔离、接口通信",
+        "中断与切换需带 session_id、task_id、turn_id 与版本，做 fencing 和去重"
+      ],
+      "type_reason": "题干用「执行体」「中间推理状态泄漏」等说法转述，未使用标题原句与章节 ID。"
+    },
+    {
+      "id": "Q38",
+      "type": "answerable",
+      "query_type": "semantic",
+      "question": "对话结束后，系统需要判断哪些内容应当跨会话留存、哪些只需服务本次对话。文档要求把「重要不重要」变成可程序化的条件。请列出应进入长期记忆的四类条件（含示例）和只留在当前会话的四类条件，并说明工程上用什么机制做准入判断、为什么去重很关键。",
+      "expected_chunk_ids": [
+        "MEM-09"
+      ],
+      "expected_source": {
+        "file": "03-Memory与上下文工程.md",
+        "section": "MEM-09",
+        "section_title": "如何判断一条历史信息该进长期记忆，还是只留在当前会话？"
+      },
+      "key_points": [
+        "进入长期记忆：用户显式声明的偏好、反复出现的模式、身份性信息、已确认的事实性结论",
+        "只留当前会话：一次性任务上下文、中间推理过程、临时性环境信息、未经确认的猜测",
+        "工程实现：每轮对话结束后用轻量模型做「记忆准入判断」，提取候选条目并按条件过滤",
+        "去重：新记忆和已有记忆做语义相似度检查，重复的合并而非追加",
+        "压缩前可丢弃：与当前目标无关、重复、已被更新事实替代、来源不可靠或无法验证的内容",
+        "身份偏好、关键约束和未完成事项应保留"
+      ],
+      "type_reason": "题干用「跨会话留存」「只需服务本次对话」转述，不含章节标题原句与章节 ID。"
+    },
+    {
+      "id": "Q39",
+      "type": "answerable",
+      "query_type": "hybrid",
+      "question": "文档提到 Anthropic 的 Prompt Caching 以 block 为单位缓存，并支持用 cache_control 标记缓存断点，而缓存命中要求前缀逐字节一致。请说明这种缓存的基本原理和在 Agent 系统中的价值，并解释为什么把动态注入的内容放在 System Prompt 开头、或随意插入摘要会让缓存失效，工程上应如何安排静态内容与摘要。",
+      "expected_chunk_ids": [
+        "MEM-12"
+      ],
+      "expected_source": {
+        "file": "03-Memory与上下文工程.md",
+        "section": "MEM-12",
+        "section_title": "什么是上下文缓存（Prompt Caching）？在 Agent 系统中有什么价值？"
+      },
+      "key_points": [
+        "原理：多次 API 调用共享相同 Prompt 前缀时，服务端缓存前缀 KV Cache，只计算新增部分",
+        "Agent 每轮都带完整 System Prompt + 工具定义 + 历史对话，不变部分可能占 2000-5000 token",
+        "前缀稳定性：动态内容（用户画像、时间戳）不能放开头，静态内容放前面、动态内容放后面",
+        "缓存粒度：Anthropic 以 block 为单位并用 cache_control 标记断点；OpenAI 自动前缀匹配无需显式标记",
+        "ReAct 循环在末尾追加 Thought-Action-Observation，前缀保持不变，天然适合前缀缓存",
+        "摘要会改变 token 序列，若替换缓存前缀或边界则无法命中；应冻结稳定前缀，把摘要放在固定边界之后"
+      ],
+      "type_reason": "题干含 Prompt Caching、cache_control、逐字节一致等锚点，又需推演摘要与缓存的冲突及工程安排。"
+    },
+    {
+      "id": "Q40",
+      "type": "answerable",
+      "query_type": "hybrid",
+      "question": "文档说截断是最粗暴的做法，会丢失关键上下文，并给出生产方案的四层处理；同时强调「压缩要有可验证的保留契约」。请列出这四层方案，说明为什么有损摘要不能当作唯一事实源，以及面对 300 页合同这类超长文档时采用的递归 Map-Reduce 流程是怎样的。",
+      "expected_chunk_ids": [
+        "MEM-03"
+      ],
+      "expected_source": {
+        "file": "03-Memory与上下文工程.md",
+        "section": "MEM-03",
+        "section_title": "上下文窗口不够用、对话太长了怎么办？"
+      },
+      "key_points": [
+        "四层：早期对话压缩成摘要、大任务拆子任务、中间结果落库、按需回溯而非全量携带",
+        "保留契约：目标、硬约束、未完成项、已发生副作用和证据引用不能只剩自然语言摘要",
+        "原文和大型 Tool 结果保留可回查指针，压缩后用结构化状态和执行日志回检",
+        "失败时回退到上一版上下文，而不是把有损摘要当唯一事实源",
+        "超长文档采用递归 Map-Reduce：解析/OCR 并按章节、条款切片，分片并行抽取结构化字段和证据位置",
+        "再按章节聚合，超限继续分层归并；最终只把目录、关键结论和证据指针交给模型"
+      ],
+      "type_reason": "题干含 300 页合同、四层、保留契约等锚点，又要求解释流程与事实源取舍，不能仅靠关键词。"
+    },
+    {
+      "id": "Q41",
+      "type": "answerable",
+      "query_type": "hybrid",
+      "question": "在设计搜索类工具的 JSON Schema 时，把 sort_by 暴露成自由文本有什么风险？请结合枚举约束、命名区分和工具粒度拆分，说明如何降低模型选错工具和瞎填参数的概率。",
+      "expected_chunk_ids": [
+        "TOOL-04"
+      ],
+      "expected_source": {
+        "file": "04-Tool-Use与MCP.md",
+        "section": "TOOL-04",
+        "section_title": "如何设计工具 Schema，降低传错参数、漏参数、乱调用？"
+      },
+      "key_points": [
+        "核心原则是降低模型的决策负担：参数越少、约束越紧、描述越具体",
+        "用枚举代替自由文本，如 enum: [\"price_asc\", \"price_desc\", \"rating\"]",
+        "相似工具通过命名区分，如 search_hotel_by_city vs search_hotel_by_id，而不是一个 search_hotel 靠参数区分",
+        "工具粒度上一个工具做一件事，拆成 search_hotel、book_hotel、cancel_booking，各自参数空间小而确定",
+        "描述设计上说“别做什么”比“该做什么”更重要，required 字段必须标明，可选参数给合理默认值",
+        "权限不能只写在提示词或 Schema 中，工具注册时绑定主体、资源范围和操作级权限"
+      ],
+      "type_reason": "题干含 JSON Schema、sort_by 等精确锚点，但要回答需把枚举、命名、粒度等多条原则综合应用到具体场景中。"
+    },
+    {
+      "id": "Q42",
+      "type": "answerable",
+      "query_type": "exact",
+      "question": "工具库超过 100 个时，文中的轻量级工具路由用了哪些组件、各环节的 Top-K 是多少，准确率从多少提升到多少？候选工具过多时又列出了哪几类召回偏差？",
+      "expected_chunk_ids": [
+        "TOOL-06"
+      ],
+      "expected_source": {
+        "file": "04-Tool-Use与MCP.md",
+        "section": "TOOL-06",
+        "section_title": "工具库有上百个工具，怎么让模型快速选对？"
+      },
+      "key_points": [
+        "先用 FastText 之类的小模型快速提取意图关键词",
+        "用关键词去工具向量库做语义检索，召回 Top-5",
+        "用一个精调过的 7B 小模型对 5 个工具做精排序，只把 Top-2 工具的完整 Schema 交给大模型",
+        "该流程可让工具选择准确率从约 70% 提到 95%+",
+        "召回偏差分三类：高频偏差、描述偏差、语义模糊偏差",
+        "更根本的解法是分层路由：意图分类器分出 5-8 个大类 → 大类内检索 Top-3 → 模型从 3 个候选中选"
+      ],
+      "type_reason": "题干与答案都围绕 FastText、Top-5、7B、Top-2、95%+ 等精确数字和枚举项，关键词检索即可命中。"
+    },
+    {
+      "id": "Q43",
+      "type": "answerable",
+      "query_type": "semantic",
+      "question": "当上下文窗口被一大堆工具定义占满、还没开始干活就快耗尽时，有哪些给提示减负的做法？这些做法分别在什么时机触发加载？",
+      "expected_chunk_ids": [
+        "TOOL-08"
+      ],
+      "expected_source": {
+        "file": "04-Tool-Use与MCP.md",
+        "section": "TOOL-08",
+        "section_title": "工具多导致 token 数过多，怎么解决？"
+      },
+      "key_points": [
+        "砍工具是下策，核心思路是让模型每次调用时只看到需要的工具",
+        "动态工具加载：按用户当前意图只加载相关工具，不一次性把全部 Schema 塞进 System Prompt",
+        "工具描述压缩：把 200 字压缩到 50 字以内，参数的详细约束放在二级描述中",
+        "分层工具组织：先选 5-8 个大类，再在大类下选具体工具",
+        "工具百级以上用向量检索，用户 query 做 embedding，只召回 Top-3-5",
+        "延迟加载两级触发点：模型调用前由意图路由器召回候选工具；模型选中能力后再加载完整 Schema、权限和示例"
+      ],
+      "type_reason": "题干用“上下文窗口被工具定义占满”转述 token 膨胀问题，不含章节标题原句和章节 ID，需理解语义才能定位。"
+    },
+    {
+      "id": "Q44",
+      "type": "answerable",
+      "query_type": "exact",
+      "question": "Tool Result 回写模型时，消息契约至少应包含哪些字段？并行调用时每个 Tool Result 靠什么与原始调用精确配对？",
+      "expected_chunk_ids": [
+        "TOOL-10"
+      ],
+      "expected_source": {
+        "file": "04-Tool-Use与MCP.md",
+        "section": "TOOL-10",
+        "section_title": "Tool Result 回写模型时，消息契约应该包含哪些字段？"
+      },
+      "key_points": [
+        "至少包含稳定 call_id、工具名/版本、状态、结构化 payload、错误分类",
+        "还包括是否可重试、副作用状态、证据引用、截断/分页信息、耗时",
+        "结果与原调用一一对应，并区分“执行成功但业务失败”“状态未知”和“部分完成”",
+        "并行调用时每个 Tool Result 必须用协议字段与原始 tool_call_id 精确配对，不能靠消息顺序猜",
+        "消息角色至少区分 System、User、Assistant 和 Tool：Tool 消息只回写对应调用的执行结果",
+        "大结果落对象存储，只回摘要与受权引用；模型可见错误不得泄露内部堆栈和秘密"
+      ],
+      "type_reason": "题干直接引用 Tool Result、call_id、tool_call_id 等章节专属术语，答案需精确复述字段清单。"
+    },
+    {
+      "id": "Q45",
+      "type": "answerable",
+      "query_type": "semantic",
+      "question": "既然都是让智能体用上外部能力，为什么业界要同时保留两套机制？如果只留其中一套，各自会出现什么缺口？这两套机制分别处在什么抽象层级、又如何互补？",
+      "expected_chunk_ids": [
+        "MCP-01"
+      ],
+      "expected_source": {
+        "file": "04-Tool-Use与MCP.md",
+        "section": "MCP-01",
+        "section_title": "MCP 和 Skills 的本质区别是什么？为什么需要两套机制？"
+      },
+      "key_points": [
+        "一套是工具调用的“通信协议”，解决 Agent 如何发现、调用、获取结果",
+        "另一套是任务执行的“能力单元”，包含触发条件、专用 Prompt、可用工具集、输出约束",
+        "抽象层级不同：通信协议层 vs 业务能力层，前者解决“怎么调工具”，后者解决“什么场景用什么方案”",
+        "只有协议没有能力单元：知道怎么调工具，但不知道什么时候该调哪个，需要每次靠模型自己推理，不稳定",
+        "只有能力单元没有协议：知道该怎么办，但每个工具要单独写适配代码，不可扩展",
+        "两者结合是“策略 + 基础设施”：一个定义策略，一个提供基础设施，新增工具或新增能力互不牵连"
+      ],
+      "type_reason": "题干完全避开 MCP、Skills 等专有名词和章节标题，用“两套机制”的措辞转述，需要理解两者分工才能定位。"
+    },
+    {
+      "id": "Q46",
+      "type": "answerable",
+      "query_type": "semantic",
+      "question": "工具说明已经写得很细，但模型仍会把参数填成不合法值，或把地址里的城市名硬拆出来塞进城市字段，工程上应该怎样分层设防？多次重试仍然失败之后又该怎么收场？",
+      "expected_chunk_ids": [
+        "TOOL-05"
+      ],
+      "expected_source": {
+        "file": "04-Tool-Use与MCP.md",
+        "section": "TOOL-05",
+        "section_title": "工具描述写得再好，模型也瞎传参数怎么办？"
+      },
+      "key_points": [
+        "第一层：Schema 里写“负面描述”，告诉模型不该做什么，比告诉它该做什么更有效",
+        "第二层：输出后做硬校验，用 Pydantic 模型校验，类型不对或枚举值不匹配直接拒掉并让模型重试",
+        "第三层：关键参数业务兜底，如 order_id 必须先调用“订单是否存在”的校验接口，绝不让未核实 ID 直接下发数据库",
+        "多层 JSON 要区分“语法正确”和“契约正确”，宿主只解析一次，再递归校验必填键、类型、枚举、additionalProperties 和跨字段不变量",
+        "自动修正分三层：格式层规则修复、语义层带具体错误信息重试、降级策略",
+        "重试 1-2 次仍失败时不继续重试，而是降级：用默认参数、跳过该工具或转人工"
+      ],
+      "type_reason": "题干用“说明已经写得很细”“把地址里的城市名硬拆出来”转述原文场景，不含章节 ID 或标题原句，需语义匹配。"
+    },
+    {
+      "id": "Q47",
+      "type": "answerable",
+      "query_type": "hybrid",
+      "question": "构建 MCP Server 时，本地文件操作类工具和面向多客户端的远程服务为什么要选不同的传输方式？请结合 stdio 与 Streamable HTTP 的机制说明选型依据，并解释为什么不该暴露一个参数巨大的 map_everything 式工具。",
+      "expected_chunk_ids": [
+        "MCP-02"
+      ],
+      "expected_source": {
+        "file": "04-Tool-Use与MCP.md",
+        "section": "MCP-02",
+        "section_title": "MCP Server 是怎么构建的？"
+      },
+      "key_points": [
+        "MCP Server 的核心职责是把外部能力（API、数据库、文件系统等）封装成符合协议的标准工具",
+        "stdio：通过标准输入输出通信，适合本地工具（文件操作、命令行工具）",
+        "Streamable HTTP：通过 HTTP POST/GET 通信，可选 SSE 承载服务端消息，适合远程服务",
+        "本地单 Host 工具用 stdio；独立部署和扩缩容用 Streamable HTTP；旧 HTTP+SSE 仅用于兼容旧协议 Server",
+        "按稳定业务能力拆成地点搜索、地理编码、路线规划等 Tool，把底图说明、行政区划等建模为 Resource",
+        "每个 Tool 明确坐标系、区域、出行方式、时间语义、配额和错误契约；Server 从传输层身份解析租户与 scope，不能信任模型自报身份"
+      ],
+      "type_reason": "题干含 MCP Server、stdio、Streamable HTTP 等精确锚点，又要求比较两种传输并解释设计取舍，不能只靠关键词命中。"
+    },
+    {
+      "id": "Q48",
+      "type": "answerable",
+      "query_type": "semantic",
+      "question": "多步流程里，为什么不该把节点之间共享的数据随手放在一个谁都能改的模块级变量里？请从追踪改动、回退到中间步骤、并发写入几个角度说明，另外列表字段默认会怎样被覆盖？",
+      "expected_chunk_ids": [
+        "LANGGRAPH-04"
+      ],
+      "expected_source": {
+        "file": "05-LangGraph与Agent编排.md",
+        "section": "LANGGRAPH-04",
+        "section_title": "AgentState 的作用是什么？为什么不使用全局变量？"
+      },
+      "key_points": [
+        "全局变量的问题：不可追踪、不可回溯、不可序列化、并发不安全",
+        "多个节点并行执行时，全局变量竞争写入导致数据覆盖",
+        "Python dict 赋值默认是覆盖语义，但 Agent 很多场景需要累加（如 messages 列表追加）",
+        "AgentState 提供状态版本化、Checkpoint、Reducer、类型安全和调试追踪",
+        "Reducer 语义：字段可以定义 add（累加）而非 replace（覆盖）",
+        "经典踩坑：messages 必须用 Annotated[list, operator.add] 声明累加语义，否则节点 B 会覆盖节点 A"
+      ],
+      "type_reason": "题干不含 AgentState、章节 ID 和标题原句，用“共享数据”“列表字段默认覆盖”转述，需要理解语义才能命中。"
+    },
+    {
+      "id": "Q49",
+      "type": "answerable",
+      "query_type": "exact",
+      "question": "生产级 Agent 的执行循环至少包含哪七个阶段？哪些信息必须显式状态化而不能靠模型上下文承载，哪些又不需要状态化？",
+      "expected_chunk_ids": [
+        "ORCH-02"
+      ],
+      "expected_source": {
+        "file": "05-LangGraph与Agent编排.md",
+        "section": "ORCH-02",
+        "section_title": "生产级 Agent 的执行循环包含哪些阶段？哪些必须显式状态化？"
+      },
+      "key_points": [
+        "七个阶段：输入解析 → 上下文构建 → 规划/决策 → 参数校验 → 工具执行 → 结果校验 → 状态更新",
+        "必须状态化：当前执行阶段、已完成步骤和结果、累计 token/调用次数、失败次数和原因、用户确认的关键约束",
+        "不需要状态化：模型的中间推理过程、工具返回的原始 JSON（提取关键字段后可丢弃）",
+        "多出来的四步（输入解析、参数校验、结果校验、状态更新）全是工程防线",
+        "模型通常返回三类 Action：调用工具、请求用户补充或确认、直接生成最终答案或声明无法完成"
+      ],
+      "type_reason": "题干直接要求复述“七个阶段”这一精确枚举，答案必须精确列举七步和状态化清单，关键词检索命中率高。"
+    },
+    {
+      "id": "Q50",
+      "type": "answerable",
+      "query_type": "exact",
+      "question": "LangGraph 里让搜索节点并发执行有哪三种方式，分别适合什么情形？多个并发分支写回同一状态字段时靠什么机制合并？",
+      "expected_chunk_ids": [
+        "LANGGRAPH-05"
+      ],
+      "expected_source": {
+        "file": "05-LangGraph与Agent编排.md",
+        "section": "LANGGRAPH-05",
+        "section_title": "LangGraph 定义的搜索节点做不到并发执行吗？怎么做？"
+      },
+      "key_points": [
+        "方式一 Fan-out / Fan-in（静态并行）：多个节点从同一上游节点出发形成并行分支，最后汇聚到 merge_node",
+        "方式二 Send API（动态并行）：并行数量在运行时才确定，每个 Send 创建一个独立的并发执行分支",
+        "方式三节点内部 asyncio 并发：用 asyncio.gather 并发调用多个 API",
+        "状态合并用 Reducer 函数解决，并发节点同时写同一字段会冲突",
+        "用 Annotated[list, operator.add] 让每个并发分支返回的结果做列表拼接，而不是互相覆盖",
+        "依赖分析：互不读写同一状态、无顺序要求且副作用可隔离才可 fan-out，否则保持串行"
+      ],
+      "type_reason": "题干含 Fan-out/Fan-in、Send API、asyncio、Reducer 等专有术语和三种方式的精确枚举，属精确匹配型。"
+    },
+    {
+      "id": "Q51",
+      "type": "answerable",
+      "query_type": "semantic",
+      "question": "为什么说光有好模型还不够，还要用一整套工程手段去约束和增强它的行为？这套体系一般分成哪几个层次、每层各管什么，其中哪一层最容易被忽略？",
+      "expected_chunk_ids": [
+        "ORCH-05"
+      ],
+      "expected_source": {
+        "file": "05-LangGraph与Agent编排.md",
+        "section": "ORCH-05",
+        "section_title": "Harness Engineering 是什么？如何构建一个 Harness 体系？"
+      },
+      "key_points": [
+        "核心思想：模型是引擎，Harness 是方向盘、安全带和仪表盘",
+        "约束层：告诉 Agent 什么能做、什么不能做，如 Rules、安全护栏、权限白名单",
+        "增强层：提供可复用的能力和知识，如 Skills、动态工具注册、上下文模板",
+        "验证层：可重复评测环境、自动打分、日志采集、回归测试",
+        "验证层是最容易被忽视但最关键的：没有可重复评测环境，无法判断 Prompt 改动是变好还是变差",
+        "核心价值是确保 Agent 在安全范围内自主做事，而不是规定它怎么做"
+      ],
+      "type_reason": "题干用“约束和增强行为的一整套工程手段”转述 Harness Engineering，未出现该术语和章节 ID，需语义理解定位。"
+    },
+    {
+      "id": "Q52",
+      "type": "answerable",
+      "query_type": "semantic",
+      "question": "当某个领域内部存在反复试错、条件跳转、中途暂停后继续、单独重试或专属权限时，为什么把它从主流程里拆出来单独管理更合理？拆分边界该围绕什么划、而不该按什么划？父子之间传递状态又该遵循什么原则？",
+      "expected_chunk_ids": [
+        "LANGGRAPH-07"
+      ],
+      "expected_source": {
+        "file": "05-LangGraph与Agent编排.md",
+        "section": "LANGGRAPH-07",
+        "section_title": "复杂 Agent 为什么拆成 LangGraph 子图而不是单条 Pipeline？"
+      },
+      "key_points": [
+        "单 Pipeline 适合步骤固定、失败语义简单的流程",
+        "出现循环、条件路由、暂停恢复、独立重试或专属权限时，拆成子图才能形成清晰故障域",
+        "拆分边界应围绕稳定业务能力和独立验收标准，而不是“一节点一子图”",
+        "父图只持有跨域最小状态：task_id、goal、shared_facts、budget、status",
+        "子图维护私有工作状态，不把草稿、工具原始返回和内部重试计数泄漏给父图",
+        "边界用版本化 typed contract 连接，输出用判别联合区分 success / need_input / retryable_error / terminal_error"
+      ],
+      "type_reason": "题干不提子图、LangGraph 等词，用“单独管理”“父子之间”转述子图拆分，需要理解语义才能对应到该章节。"
+    },
+    {
+      "id": "Q53",
+      "type": "answerable",
+      "query_type": "hybrid",
+      "question": "用有状态图开发 Agent 时，为什么并发节点往同一个 messages 列表里写，最后往往只剩最后一条？请从 State 默认更新语义与 Reducer 解释根因，并说明调试定位困难时可以用什么工具、图变大后该怎么控制复杂度。",
+      "expected_chunk_ids": [
+        "LANGGRAPH-06"
+      ],
+      "expected_source": {
+        "file": "05-LangGraph与Agent编排.md",
+        "section": "LANGGRAPH-06",
+        "section_title": "使用 LangGraph 开发 Agent，遇到最大的困难是什么？"
+      },
+      "key_points": [
+        "困难一：状态设计是最大的架构决策，字段太少、太多或类型不对都会出问题",
+        "默认 State 是覆盖式更新，messages 必须用 Annotated[list, operator.add] 才能追加而不是覆盖",
+        "困难二：调试极其困难，图遍历 + 模型推理混合，节点间数据流通过 State 隐式传递",
+        "解法：用 LangSmith 做执行链追踪，每个节点的输入输出可视化；对关键节点加日志断点",
+        "困难四：图复杂度失控，用 subgraph 做模块化，控制单图节点数 < 10",
+        "困难五：Checkpoint 序列化，State 只放可序列化数据，非序列化对象放工厂函数"
+      ],
+      "type_reason": "题干含 messages、Reducer、State 等精确锚点，但要回答需结合默认覆盖语义、调试工具和图规模治理多处内容综合推理。"
+    },
+    {
+      "id": "Q54",
+      "type": "answerable",
+      "query_type": "hybrid",
+      "question": "传统 Chain 往往由具体类封装固定的调用流程，而 LCEL 把 Prompt、模型、解析器、Retriever 统一抽象为 Runnable 并用 | 组合；这种改造除了写法更短，还给组合后的链保留了哪些工程能力？什么情况下不该用它，而应改用状态图？",
+      "expected_chunk_ids": [
+        "ORCH-04"
+      ],
+      "expected_source": {
+        "file": "05-LangGraph与Agent编排.md",
+        "section": "ORCH-04",
+        "section_title": "LangChain 的传统 Chain 和 LCEL 有什么区别？LCEL 解决了哪些工程问题？"
+      },
+      "key_points": [
+        "LCEL 把 Prompt、模型、解析器、Retriever 和自定义函数统一抽象为 Runnable",
+        "通过 |、并行映射和分支组合声明数据流",
+        "统一提供 invoke / batch / stream / async、配置传递、重试与 tracing 接口",
+        "价值不只是语法短：让组合后的链仍保留批处理、流式、异步和观测能力，便于局部替换和测试",
+        "边界：LCEL 适合无复杂持久状态的可组合数据流",
+        "需要循环、长期状态、人工中断和 checkpoint 时，应使用 LangGraph 等状态图"
+      ],
+      "type_reason": "题干含 LCEL、Runnable、| 等精确锚点，又要求归纳其保留的工程能力并判断适用边界，需跨句理解。"
+    },
+    {
+      "id": "Q55",
+      "type": "answerable",
+      "query_type": "semantic",
+      "question": "把系统按每个角色擅长的能力来分工，和按任务流水线的先后步骤来分工，各自会带来什么好处和坑？实际工程中该按什么标准在两者之间选，能不能混着用？",
+      "expected_chunk_ids": [
+        "MULTI-03"
+      ],
+      "expected_source": {
+        "file": "06-多智能体协作.md",
+        "section": "MULTI-03",
+        "section_title": "按“职能拆分”和按“阶段拆分”各有什么优缺点？"
+      },
+      "key_points": [
+        "按职能拆分：职责清晰、Prompt 和工具集精简、单个 Agent 可独立优化测试、新增能力只需加一个 Agent",
+        "职能拆分的缺点：复杂任务通信成本高、路由器成为单点瓶颈、跨 Agent 状态共享是难题",
+        "按阶段拆分：流程清晰、每步输出是下步输入、状态传递简单，天然适合有明确先后依赖的任务",
+        "阶段拆分的缺点：增加一个阶段要改整条链路、错误级联、不适合需要灵活分支的场景",
+        "任务类型多样、子任务独立性强选职能拆分；流程固定、阶段依赖强选阶段拆分",
+        "两者可以嵌套：宏观按阶段拆，某个阶段内部按职能拆"
+      ],
+      "type_reason": "题干用“按角色擅长的能力”“流水线的先后步骤”转述职能/阶段拆分，不含章节 ID 和标题原句，需语义匹配。"
+    },
+    {
+      "id": "Q56",
+      "type": "answerable",
+      "query_type": "exact",
+      "question": "多 Agent 协作常见模式有哪五种？各自适合什么任务、主要劣势是什么？当判断是“论证型”（方案好不好）和“判断型”（是 A 还是 B）时，决策树分别指向哪种模式？",
+      "expected_chunk_ids": [
+        "MULTI-11"
+      ],
+      "expected_source": {
+        "file": "06-多智能体协作.md",
+        "section": "MULTI-11",
+        "section_title": "多 Agent 协作常见模式有哪些？各自适合什么任务类型？"
+      },
+      "key_points": [
+        "顺序链：适合流程固定、步骤有先后依赖，劣势是一步出错全链断、延迟线性增长",
+        "辩论式：适合需要多角度论证的决策问题，token 消耗高、需要好的仲裁机制",
+        "投票式：适合不确定性高、需要提升鲁棒性，成本 ×N、投票策略影响结果",
+        "层级委托：适合复杂任务动态拆解，Supervisor 是瓶颈、嵌套深度需限制",
+        "反馈循环：适合质量要求高、可迭代优化的生成任务，循环次数不可控、需设退出条件",
+        "决策树：论证型选辩论式，判断型选投票式"
+      ],
+      "type_reason": "题干含“五种”“论证型/判断型”等精确枚举项，答案需精确复述模式表与决策树分支，关键词检索有效。"
+    },
+    {
+      "id": "Q57",
+      "type": "answerable",
+      "query_type": "semantic",
+      "question": "一个子任务要翻遍十个文件只为定位某个函数，主流程最终只需要一个位置；为什么把这种活交给独立的执行单元去做反而更好？它和主流程会共用同一份对话上下文吗，上下文开销差别在哪里？",
+      "expected_chunk_ids": [
+        "MULTI-09"
+      ],
+      "expected_source": {
+        "file": "06-多智能体协作.md",
+        "section": "MULTI-09",
+        "section_title": "什么时候该用 SubAgent？为什么工具调用多就倾向用 SubAgent？"
+      },
+      "key_points": [
+        "核心判断不是工具调用多不多，而是上下文隔离的收益是否大于通信的成本",
+        "子任务产生大量中间结果但主任务只需最终结论时适合独立执行单元",
+        "子任务上下文与主任务高度不相关，或需要并行处理多个独立子任务时也适合",
+        "主 Agent 直接调 10 次工具，上下文增量约为 10×(工具调用描述 + 工具返回结果)，数千 token",
+        "封装后上下文增量约为 1×结论摘要，几百 token，主任务上下文保持干净",
+        "主 Agent 和子 Agent 不共用上下文，各自维护独立窗口，通过结构化消息（任务指令/结果摘要）通信"
+      ],
+      "type_reason": "题干用“翻遍十个文件”“独立的执行单元”转述 SubAgent 场景，避开章节 ID 与标题原句，需理解上下文隔离思想才能定位。"
+    },
+    {
+      "id": "Q58",
+      "type": "answerable",
+      "query_type": "semantic",
+      "question": "多个智能体一起干活时，记忆是所有人共用一份好，还是每人都各存一份好？如果处理不好会出现哪几类上下文污染，又该怎么防？",
+      "expected_chunk_ids": [
+        "MULTI-06"
+      ],
+      "expected_source": {
+        "file": "06-多智能体协作.md",
+        "section": "MULTI-06",
+        "section_title": "多 Agent 协作系统中，记忆应该如何共享？"
+      },
+      "key_points": [
+        "既不是全局共享，也不是完全独立，而是分层共享",
+        "三层：全局共享记忆（所有 Agent 可读）、团队共享记忆（同任务 Agent 组可读写）、私有记忆（单个 Agent 独占）",
+        "四个原则：读写权限分离、传结论不传过程、版本化防冲突、按需订阅",
+        "为什么不全局共享：风险是上下文污染，A Agent 的中间推理被 B Agent 当成事实；完全独立则是信息孤岛",
+        "四类污染：工具结果泄漏、推理过程泄漏、状态竞态、角色混淆",
+        "核心原则：共享记忆中只存 what（结论和事实），不存 how（推理过程和工具原始返回）"
+      ],
+      "type_reason": "题干用“记忆共用一份还是各存一份”转述分层共享设计，不含章节 ID 和标题原句，需要语义理解。"
+    },
+    {
+      "id": "Q59",
+      "type": "answerable",
+      "query_type": "hybrid",
+      "question": "智能体之间做交班时，把上一段完整对话原样转给下一个智能体、或者只转最后一条消息，各自会出什么问题？结合 Handoff Protocol 应包含的字段说明状态传递为什么要做取舍，以及它和路由、权限边界相比难在哪里。",
+      "expected_chunk_ids": [
+        "MULTI-07"
+      ],
+      "expected_source": {
+        "file": "06-多智能体协作.md",
+        "section": "MULTI-07",
+        "section_title": "Handoff 的核心难点是什么？路由、状态传递还是权限边界？"
+      },
+      "key_points": [
+        "路由问题最显眼但最好解决，兜底可让目标 Agent 检测到不属于自己的任务后回退",
+        "权限边界重要但相对静态，可在配置中明确定义工具访问权限与数据范围，Handoff 时校验",
+        "状态传递最隐蔽也最容易出问题：全传会污染上下文，只传最后一条会丢失预算、偏好等关键约束",
+        "最佳实践是传结构化的“交接摘要”：任务目标 + 关键约束 + 已完成步骤 + 未完成步骤",
+        "Handoff Protocol 字段含 task_goal、constraints、completed_steps、pending_steps、handoff_reason",
+        "三阶段交接：准备、校验、提交；摘要与实际运行状态冲突时以可验证状态为准，标记冲突并暂停高风险操作"
+      ],
+      "type_reason": "题干含 Handoff Protocol 等精确锚点，又要求比较三种难点并与字段设计结合，需跨句理解而非单纯关键词匹配。"
+    },
+    {
+      "id": "Q60",
+      "type": "answerable",
+      "query_type": "hybrid",
+      "question": "一个负责写代码、一个负责审查的两个智能体协作时，为什么必须禁止审查方直接动手改代码？双方之间应该用什么样的消息、带哪些字段，意见不一致时又靠什么收敛？",
+      "expected_chunk_ids": [
+        "MULTI-02"
+      ],
+      "expected_source": {
+        "file": "06-多智能体协作.md",
+        "section": "MULTI-02",
+        "section_title": "多智能体怎么协作？比如一个写代码一个审查"
+      },
+      "key_points": [
+        "核心是角色隔离 + 通信规范 + 冲突收敛，不是简单的“你写我看”",
+        "角色定死，职责不交叉：程序员只负责写代码和解释设计意图，审查员只指出问题和给建议",
+        "通信用结构化消息，带上 task_id、role、action、payload 等字段，便于下游解析和事后追踪",
+        "协作拓扑按场景选：简单任务用顺序链，复杂任务用分治，需讨论用多轮对话（限定最多 3 轮）",
+        "冲突必须有收敛机制：设一个仲裁者角色（更强的模型或规则引擎），或关键步骤升级到人工介入",
+        "通信要求支持确认、超时、重试和幂等，只传递必要的结构化结果"
+      ],
+      "type_reason": "题干含 task_id、role 等字段锚点，又要解释角色隔离原因并给出冲突收敛方案，需跨段整合。"
+    },
+    {
+      "id": "Q61",
+      "type": "answerable",
+      "query_type": "exact",
+      "question": "校验 Agent 和推理 Agent 结论冲突时，事实性、逻辑性、不确定性三类冲突分别怎么处理？争议报告应包含哪些字段，最大争议轮次通常设多少？",
+      "expected_chunk_ids": [
+        "MULTI-12"
+      ],
+      "expected_source": {
+        "file": "06-多智能体协作.md",
+        "section": "MULTI-12",
+        "section_title": "校验 Agent 和推理 Agent 结论冲突时怎么处理？"
+      },
+      "key_points": [
+        "事实性冲突：校验 Agent 有外部证据，校验 Agent 赢，推理 Agent 重来",
+        "逻辑性冲突：推理链有漏洞，让推理 Agent 补充推理步骤，校验再验证",
+        "不确定性冲突：双方都有道理，上升到仲裁层",
+        "争议报告含 conflict_type、reasoning_agent_claim、verification_agent_claim、overlap、disagreement",
+        "防止震荡：设置最大争议轮次（通常 2-3 轮）后强制走仲裁",
+        "每一轮争议必须产生新的证据或论点；若第二轮论点与第一轮相同，直接判为不确定性冲突走仲裁"
+      ],
+      "type_reason": "题干含“事实性/逻辑性/不确定性”三类冲突与“最大争议轮次”等精确枚举，答案需精确复述分类与阈值。"
+    },
+    {
+      "id": "Q62",
+      "type": "answerable",
+      "query_type": "exact",
+      "question": "RAG-01 中，RAG 检索的离线侧包含哪些处理步骤？在线侧按顺序有哪四步？",
+      "expected_chunk_ids": [
+        "RAG-01"
+      ],
+      "expected_source": {
+        "file": "07-RAG与检索优化.md",
+        "section": "RAG-01",
+        "section_title": "RAG 的检索如何实现？"
+      },
+      "key_points": [
+        "离线侧：文档清洗、切片、去重、embedding 计算和向量入库",
+        "在线侧第一步：用 query 编码成向量，去向量库做召回",
+        "在线侧第二步：结合 BM25 或关键词检索做混合召回",
+        "在线侧第三步：用 rerank 模型重排",
+        "在线侧第四步：把最相关的证据拼接给大模型生成答案"
+      ],
+      "type_reason": "题干直接包含章节 ID RAG-01，并要求精确复述离线侧与在线侧四步的枚举内容，关键词检索很容易命中。"
+    },
+    {
+      "id": "Q63",
+      "type": "answerable",
+      "query_type": "semantic",
+      "question": "当用户提问和文档几乎不使用相同词语时，为什么按字面匹配会完全失效，而按含义匹配能够找回内容？这种按含义匹配又有什么固有短板，因此线上通常怎样把两类方法组织在一起使用？",
+      "expected_chunk_ids": [
+        "RAG-03"
+      ],
+      "expected_source": {
+        "file": "07-RAG与检索优化.md",
+        "section": "RAG-03",
+        "section_title": "RAG 为什么需要向量检索？和传统关键词检索有什么本质区别？"
+      },
+      "key_points": [
+        "两者不是谁更准，而是解决不同问题，核心差异在匹配方式",
+        "关键词检索是词级精确匹配，核心算法为 TF-IDF / BM25，同义词场景搜不到",
+        "向量检索是语义级相似度匹配，核心算法为 ANN，语义相近就能匹配",
+        "向量化会让精确术语丢失，查错误码、精确文件路径、特定 API 名称时关键词检索更快更准",
+        "生产环境最佳实践是混合检索：向量路与关键词路合并去重，再用 ReRank 精排取 Top-K"
+      ],
+      "type_reason": "题干没有出现章节 ID 或标题原句，用按字面匹配和按含义匹配转述两类检索的差异，需要理解语义才能定位。"
+    },
+    {
+      "id": "Q64",
+      "type": "answerable",
+      "query_type": "exact",
+      "question": "并行化意图识别里，三级串行判断可能带来多少延迟、为什么错误会被放大？实现时为什么要用 asyncio.gather 或线程池，总延迟按什么计算？",
+      "expected_chunk_ids": [
+        "RAG-06"
+      ],
+      "expected_source": {
+        "file": "07-RAG与检索优化.md",
+        "section": "RAG-06",
+        "section_title": "并行化意图识别是什么？为什么要并行化？如何实现？"
+      },
+      "key_points": [
+        "并行化意图识别是同时执行多个意图维度的判断，而不是串行地先判大类再判小类",
+        "串行链路长、延迟高，三级串行加起来可能 300ms+，前一级判断错了后面全错，错误级联放大",
+        "各分类器用异步并发执行，如 asyncio.gather 或线程池，总延迟等于最慢的那个",
+        "不同维度可用不同规模模型，简单维度用小模型，复杂维度用大模型",
+        "设置超时兜底，某个分类器超时用默认值填充，不影响其他维度"
+      ],
+      "type_reason": "题干包含 asyncio.gather 和 300ms+ 等独特精确锚点，答案需要精确复述这些实现细节。"
+    },
+    {
+      "id": "Q65",
+      "type": "answerable",
+      "query_type": "hybrid",
+      "question": "BM25 主要弥补向量检索在哪三类查询上的短板？RRF 的 k 通常取多少？面对技术文档和日常对话两类业务，向量路与 BM25 路的权重应分别往哪边调，理由是什么？",
+      "expected_chunk_ids": [
+        "RAG-08"
+      ],
+      "expected_source": {
+        "file": "07-RAG与检索优化.md",
+        "section": "RAG-08",
+        "section_title": "为什么在检索阶段引入 BM25？它和向量检索怎样组合？"
+      },
+      "key_points": [
+        "三类短板：精确术语（错误码、API 名称）向量化后信息被稀释；低频专业词 embedding 质量差；新词或缩写模型没见过",
+        "BM25 基于词频和逆文档频率做精确匹配，但对同义词、改写和无词面重合的语义查询较弱",
+        "RRF 只看排名不看分数，对分数分布差异免疫，k 通常取 60",
+        "初始权重可用 0.7 向量 + 0.3 BM25，再在评估集上 grid search α = [0.5, 0.6, 0.7, 0.8, 0.9]",
+        "技术文档中 BM25 权重可以更高，因为精确术语多；日常对话中向量权重更高，因为同义表达多",
+        "是否有效不能预设固定增益，必须由本业务评测集证明"
+      ],
+      "type_reason": "题干既有 BM25、RRF、k=60 等精确锚点，又要求结合两类业务场景比较并调整权重，不能只靠关键词匹配作答。"
+    },
+    {
+      "id": "Q66",
+      "type": "answerable",
+      "query_type": "exact",
+      "question": "精排完成后一般保留多少个块？adaptive_topk 里的 max_k=5、min_score=0.6、score_drop=0.3 分别对应哪三类截断条件？块数量过多会带来哪两个典型问题？",
+      "expected_chunk_ids": [
+        "RAG-10"
+      ],
+      "expected_source": {
+        "file": "07-RAG与检索优化.md",
+        "section": "RAG-10",
+        "section_title": "Rerank 后一般返回几个块？TopK 截断策略怎么设计？"
+      },
+      "key_points": [
+        "通常返回 3-5 个块，这是准确率与成本权衡后的甜点区间",
+        "硬上限 max_k=5，防止上下文过长",
+        "绝对阈值 min_score=0.6，低于阈值的块直接丢弃",
+        "分数断崖检测 score_drop=0.3，相邻块分数骤降超过阈值时截断",
+        "块太多会带来噪声增加、Lost in the Middle、Token 成本线性增长和生成延迟增加"
+      ],
+      "type_reason": "题干包含 max_k=5、min_score=0.6、score_drop=0.3 等精确数字锚点，答案需要准确复述三类截断条件。"
+    },
+    {
+      "id": "Q67",
+      "type": "answerable",
+      "query_type": "semantic",
+      "question": "面对结构清晰的技术手册、格式混乱的日志、以及高价值且需要精细判断边界的合同，各自更适合哪种切分文档的方式？块大小和相邻块重叠比例通常怎样取，为什么不能把某个 token 数当成通用最优值？",
+      "expected_chunk_ids": [
+        "RAG-13"
+      ],
+      "expected_source": {
+        "file": "07-RAG与检索优化.md",
+        "section": "RAG-13",
+        "section_title": "分块策略怎么设计？不同策略的优缺点？"
+      },
+      "key_points": [
+        "固定长度分块按 token 数切分，实现简单、大小可控，但可能切断语义，适合结构不清晰的纯文本或日志文件",
+        "语义分块按段落、章节或标题切分，保持语义完整，但块大小不均匀，适合有清晰结构的技术文档",
+        "Agentic Chunking 用 LLM 判断分块边界，最智能但成本高、速度慢，适合高价值文档",
+        "Chunk Size 通常 256 ~ 1024 tokens，太小语义不完整，太大噪声多、embedding 被多个主题稀释",
+        "Overlap 取 chunk size 的 10 ~ 20%，防止切断句子或段落",
+        "512 tokens 只能作为 baseline，不是通用最优值，应按离线标注集比较召回率、MRR、Recall@K、答案正确率和成本后确定"
+      ],
+      "type_reason": "题干没有章节 ID 和标题原句，用三类文档场景转述不同分块策略的适用性，需要理解各策略语义才能定位。"
+    },
+    {
+      "id": "Q68",
+      "type": "answerable",
+      "query_type": "semantic",
+      "question": "如果系统不再把查资料当成一次性动作，而是让模型自己判断要不要查、查完评估结果够不够、不够就改写问题或换检索工具再查，这种工作方式与固定管线相比关键变化在哪里？它在工程上要付出什么代价，生产中怎样分级使用？",
+      "expected_chunk_ids": [
+        "RAG-15"
+      ],
+      "expected_source": {
+        "file": "07-RAG与检索优化.md",
+        "section": "RAG-15",
+        "section_title": "Agentic RAG 是什么？和传统 RAG 的核心区别？"
+      },
+      "key_points": [
+        "本质变化是把 Agent 的推理循环引入检索过程，检索不再是单次操作，而是 Agent 可反复调用的工具",
+        "传统 RAG 是单轮管线 query → 检索 → 生成，一次检索定胜负",
+        "Agent 自主判断检索时机、评估检索结果质量，并可多源检索编排",
+        "复杂问题可拆成多个子问题，分别用向量库、知识图谱、SQL 等工具检索后综合推理",
+        "能力更强但延迟和成本更高，多次检索意味着多次 LLM 推理",
+        "生产采用分级策略：简单 query 走传统 RAG 快速响应，复杂 query 才进入 Agentic RAG 循环"
+      ],
+      "type_reason": "题干用自行判断是否检索、评估结果、改写再查等描述转述 Agentic RAG，未出现章节 ID 或标题，需要语义理解。"
+    },
+    {
+      "id": "Q69",
+      "type": "answerable",
+      "query_type": "hybrid",
+      "question": "GraphRAG 的社区摘要（Community Summary）为什么能回答整体趋势这类问题？它用 Leiden 算法做社区划分后如何组织多层级摘要？为什么文档量少于 100 篇或实时性要求极高的场景不建议使用？",
+      "expected_chunk_ids": [
+        "RAG-16"
+      ],
+      "expected_source": {
+        "file": "07-RAG与检索优化.md",
+        "section": "RAG-16",
+        "section_title": "GraphRAG 在处理复杂关联查询时的优势在哪里？"
+      },
+      "key_points": [
+        "GraphRAG 不是知识图谱检索，而是从文档自动构建知识图谱，再加社区摘要和本地/全局双搜索",
+        "社区检测用 Leiden 算法把紧密关联的实体聚成社区，再用 LLM 为每个社区生成主题摘要",
+        "层次化摘要：小社区合成大社区，大社区有更宏观摘要，查询时按问题抽象程度选择层级",
+        "传统 RAG 回答全局性问题只能拼凑零散片段，GraphRAG 可直接基于社区摘要回答",
+        "文档量小（少于 100 篇）时图太稀疏没有意义；实时性要求极高也不适合，因为图构建和社区摘要是离线批处理",
+        "图构建阶段 LLM 调用成本可能是传统 RAG embedding 计算的 10-50 倍"
+      ],
+      "type_reason": "题干包含 GraphRAG、Community Summary、Leiden、100 篇等精确锚点，又要求解释全局问答原理和适用边界，属于跨句理解与应用。"
+    },
+    {
+      "id": "Q70",
+      "type": "answerable",
+      "query_type": "exact",
+      "question": "评估上线 Agent 的三维看板包含哪三个维度？每个维度分别列出哪些指标？为什么说每次失败都必须能归因到具体模块？",
+      "expected_chunk_ids": [
+        "EVAL-01"
+      ],
+      "expected_source": {
+        "file": "08-Agent评测体系.md",
+        "section": "EVAL-01",
+        "section_title": "如何量化评估一个上线的 Agent 好坏？除了准确率还有哪些指标？"
+      },
+      "key_points": [
+        "效能维度：任务完成率、平均完成步数、单任务平均耗时与 Token 成本",
+        "质量维度：结果准确率（人工抽检）、用户满意度（评分）、一次解决率",
+        "鲁棒性维度：异常处理成功率、自修复触发率、平均无故障运行时间",
+        "最关键的是每次失败都必须能归因到具体模块，如意图理解、规划、工具调用还是记忆",
+        "归因结果要流入优化队列，驱动系统迭代"
+      ],
+      "type_reason": "题干包含三维看板这一独特说法，并要求精确复述三个维度及各自指标，是典型枚举型精确题。"
+    },
+    {
+      "id": "Q71",
+      "type": "answerable",
+      "query_type": "semantic",
+      "question": "为什么只汇报任务最后有没有做成的比例不足以说明系统好坏？一套完整的评估应该从哪几个角度覆盖，其中哪个角度最容易被忽视，为什么它有价值？",
+      "expected_chunk_ids": [
+        "EVAL-02"
+      ],
+      "expected_source": {
+        "file": "08-Agent评测体系.md",
+        "section": "EVAL-02",
+        "section_title": "如何给 Agent 建立评测体系？只看最终成功率为什么不够？"
+      },
+      "key_points": [
+        "只看成功率有两个问题：成功率 80% 只说明有 20% 失败，却不说明为什么失败",
+        "两个 Agent 都是 80% 成功率，但一个平均 3 步完成、另一个平均 15 步完成，体验天差地别",
+        "完整评测体系覆盖四个维度：效果、效率、鲁棒性、过程质量",
+        "效果看任务成功率、答案准确率、用户满意度；效率看平均步数、token 消耗、端到端延迟",
+        "鲁棒性看异常恢复率、对抗输入通过率、长任务完成率；过程质量看工具选择正确率、无效步数占比、重复动作率",
+        "过程质量最容易被忽视但最有价值，即使最终成功，中间绕圈或调错工具三次才蒙对也说明系统有隐患"
+      ],
+      "type_reason": "题干用任务最后有没有做成转述最终成功率，没有章节 ID 或标题原句，需要理解评测维度语义才能定位。"
+    },
+    {
+      "id": "Q72",
+      "type": "answerable",
+      "query_type": "hybrid",
+      "question": "在 Ragas 中，若 Context Recall 低且 Answer Relevance 低，通常说明问题在哪？若 Context Recall 高、Faithfulness 高但 Answer Relevance 低，又说明什么？除了看指标联动，还可以怎样用交叉检验和人工抽样确认？",
+      "expected_chunk_ids": [
+        "EVAL-05"
+      ],
+      "expected_source": {
+        "file": "08-Agent评测体系.md",
+        "section": "EVAL-05",
+        "section_title": "Ragas 评测框架是什么？Answer Relevance 偏低时怎么区分检索问题还是模型问题？"
+      },
+      "key_points": [
+        "Ragas 把端到端评测拆成多个独立维度分别打分，便于精准定位到哪个环节",
+        "Context Recall 低 + Answer Relevance 低：检索没有找到相关文档，属于检索问题",
+        "Context Recall 高 + Faithfulness 高 + Answer Relevance 低：检索正确且模型忠实引用，但回答方式不切题，属于模型理解或表达问题",
+        "Context Precision 低 + Answer Relevance 低：检索结果噪声太多，模型被无关信息干扰，属于检索排序问题",
+        "交叉检验：固定相同检索结果，分别用当前模型和已知强模型（如 GPT-4）生成回答，强模型显著更高说明当前模型能力不足",
+        "人工抽样随机抽取 20-30 个低分 case，人工判断检索结果和模型回答质量，作为最终确认"
+      ],
+      "type_reason": "题干包含 Ragas、Context Recall、Answer Relevance 等精确指标名，又要求根据多指标联动做诊断推理，不能只靠关键词匹配。"
+    },
+    {
+      "id": "Q73",
+      "type": "answerable",
+      "query_type": "exact",
+      "question": "衡量 Planning 能力时，Plan Efficiency 如何定义、怎样判断好坏？Hallucination Rate 里的 Tool Hallucination Rate 检查什么？为什么评估要同时报告 Planning 与 Hallucination 两个维度？",
+      "expected_chunk_ids": [
+        "EVAL-06"
+      ],
+      "expected_source": {
+        "file": "08-Agent评测体系.md",
+        "section": "EVAL-06",
+        "section_title": "如何衡量 Agent 的 Planning 能力 vs Hallucination Rate？"
+      },
+      "key_points": [
+        "计划效率是实际步数与最优步数的比值，越接近 1 越好，大于 2 说明有冗余",
+        "工具幻觉率是调用不存在的工具或使用不合法参数的比例",
+        "工具幻觉率用规则检查：工具名是否属于可用列表，参数是否符合 Schema",
+        "Planning 与 Hallucination 存在本质张力：规划能力越强模型越敢自主决策，自主决策越多幻觉风险越高",
+        "只看成功率会掩盖矛盾，一次碰巧成功的幻觉规划和一次系统性正确的规划在成功率上没有区别",
+        "评估应画出能力-幻觉的帕累托曲线，联合报告，例如高能力高风险不可上线"
+      ],
+      "type_reason": "题干包含 Plan Efficiency、Tool Hallucination Rate 等英文术语锚点，答案需要精确复述其定义和检查方式。"
+    },
+    {
+      "id": "Q74",
+      "type": "answerable",
+      "query_type": "hybrid",
+      "question": "AB 测试分流时为什么要求同一用户或同一工单稳定落在同一实验组，hash 分流式怎么写？在理赔场景中，除了点赞率还应关注哪些核心指标？每组至少需要多少请求，并按什么维度分层统计？",
+      "expected_chunk_ids": [
+        "EVAL-09"
+      ],
+      "expected_source": {
+        "file": "08-Agent评测体系.md",
+        "section": "EVAL-09",
+        "section_title": "用户在线反馈怎么收集？不同模型和 Prompt 的 AB 测试怎么设计？"
+      },
+      "key_points": [
+        "显式反馈：用户点有帮助/没帮助、客服标记可直接发送/需修改；隐式反馈：是否继续追问、客服修改比例、工单是否被退回、人工改判率",
+        "同一用户或同一工单稳定在同一实验组，避免体验混乱",
+        "分流方式为 hash(userId + experimentKey) % 100 < 50 ? A : B",
+        "不能只看点赞率，理赔场景核心指标是证据引用率、人工修改率、投诉率、审核耗时、最终改判率",
+        "统计显著性要求每组至少跑 500+ 请求",
+        "按场景分层统计，简单咨询与复杂审核的 AB 效果不同，不能混在一起看均值"
+      ],
+      "type_reason": "题干包含 hash 分流式和 500+ 等精确锚点，又要求结合理赔场景选择指标并说明分层统计，需要应用与比较。"
+    },
+    {
+      "id": "Q75",
+      "type": "answerable",
+      "query_type": "semantic",
+      "question": "系统上线一段时间后，用户提问方式没有明显变化，但回答质量却悄悄下降，可能来自数据、查询或模型哪几方面的变化？日常可以靠哪些分数、测试集和行为信号尽早发现这种退化？发现后按严重程度怎样处理？",
+      "expected_chunk_ids": [
+        "EVAL-10"
+      ],
+      "expected_source": {
+        "file": "08-Agent评测体系.md",
+        "section": "EVAL-10",
+        "section_title": "RAG 召回链路的监控怎么做？怎么判断召回漂移？"
+      },
+      "key_points": [
+        "这种现象是召回漂移：上线时检索效果正常，随着时间推移召回相关性悄然下降，用户没改什么但答案质量变差",
+        "数据侧原因：新文档入库但没更新 Embedding，旧文档被删但向量未清理",
+        "查询侧原因：用户提问方式变化导致查询分布偏移；模型侧原因：Embedding 模型版本不一致",
+        "监控分三层：系统层看召回延迟 P99、QPS、错误率；质量层看召回分数均值/中位数；业务层看用户满意度、二次追问率",
+        "检测方法包括分数分布监控、黄金测试集计算 Recall@K 和 MRR、曝光未点击率、向量新鲜度审计",
+        "处理按严重程度：轻度增量重建 Embedding，中度排查数据或查询分布并补改写规则，重度全量重建索引并做评测集回归"
+      ],
+      "type_reason": "题干用回答质量悄悄下降、用户没改提问方式等描述转述召回漂移，没有章节 ID 或标题原句，需要语义理解。"
+    },
+    {
+      "id": "Q76",
+      "type": "answerable",
+      "query_type": "semantic",
+      "question": "工业场景里要压住模型编造内容，为什么只在系统提示里写不确定就说不知道不够？从生成前、生成中、生成后三个阶段看，还可以叠加哪些防线？",
+      "expected_chunk_ids": [
+        "HALL-01"
+      ],
+      "expected_source": {
+        "file": "09-幻觉治理与失败处理.md",
+        "section": "HALL-01",
+        "section_title": "Agent 如何减少幻觉？在工业场景下怎么做？"
+      },
+      "key_points": [
+        "RAG 是一层防线，但远远不够，工业场景下减少幻觉要多层防线",
+        "生成前：Prompt 约束、RAG 注入事实、上下文精简，噪声太多反而会诱发幻觉",
+        "生成中：Structured Output 用 JSON Schema 或 Function Calling 约束输出格式，引用溯源要求标注信息来源",
+        "生成后：事实校验链路、一致性检测、人工兜底，高风险场景关键结论要人工审核",
+        "防线层级为 Prompt 约束 → RAG 注入 → 格式约束 → 引用溯源 → 事实校验 → 一致性检测 → 人工审核",
+        "动态工具不能让模型直接执行，采用白名单、版本和参数 Schema，权限校验与副作用提交由固定流程完成"
+      ],
+      "type_reason": "题干用压住模型编造内容、系统提示里写不确定就说不知道等说法转述减少幻觉，没有章节 ID 或标题，需要语义定位。"
+    },
+    {
+      "id": "Q77",
+      "type": "answerable",
+      "query_type": "hybrid",
+      "question": "Prompt 约束、RAG 注入事实、引用溯源、后置事实校验、一致性检测这五种手段各自的代价是什么？行为限制放在训练、部署、运行时三个阶段分别有什么特点，为什么工程上必须叠加而不是三选一？",
+      "expected_chunk_ids": [
+        "HALL-02"
+      ],
+      "expected_source": {
+        "file": "09-幻觉治理与失败处理.md",
+        "section": "HALL-02",
+        "section_title": "幻觉治理手段的优缺点是什么？行为限制在什么阶段做？"
+      },
+      "key_points": [
+        "Prompt 约束零成本、即时生效，但最弱，模型可能忽略",
+        "RAG 注入事实知识可更新、有据可查，但依赖检索质量，噪声文档反而诱发幻觉",
+        "引用溯源可追溯、建立信任，但模型可能伪造引用",
+        "事实校验精度高、能抓细节错误，但成本翻倍、增加延迟；一致性检测能识别低置信度回答，但成本 ×N、延迟 ×N",
+        "训练阶段效果最深但成本最高，部署阶段最灵活，改 System Prompt 即可调整，运行时最可靠，用代码硬拦",
+        "最佳实践是训练给底线、Prompt 给约束、运行时兜底，三个阶段必须叠加使用"
+      ],
+      "type_reason": "题干列出五种治理手段并包含训练/部署/运行时三个阶段锚点，又要求比较代价并解释叠加原因，属于跨句比较与应用。"
+    },
+    {
+      "id": "Q78",
+      "type": "answerable",
+      "query_type": "exact",
+      "question": "支付接口调用超时时，标准错误处理工作流对网络超时/5xx 与 4xx 分别怎么处理、重试最多几次？如果核心路径工具仍不可用，启动什么方案？线上用 trace_id 排查时要区分哪四种状态？",
+      "expected_chunk_ids": [
+        "FAULT-01"
+      ],
+      "expected_source": {
+        "file": "09-幻觉治理与失败处理.md",
+        "section": "FAULT-01",
+        "section_title": "执行到一半，比如调支付接口超时了，Agent 怎么处理？"
+      },
+      "key_points": [
+        "网络超时 / 5xx 错误：指数退避重试，最多 2 次",
+        "4xx 错误（如参数错）：触发参数诊断子流程，用小模型分析错误信息，调整参数后重试",
+        "核心路径工具仍不可用：启动备选方案，例如主支付通道挂了自动切换备用通道",
+        "所有状态和决策日志完整记录，方便事后复盘，目标是任务尽可能完成而非一遇错就崩",
+        "线上用 trace_id 串起 Agent 决策、工具请求、支付订单、渠道响应和回调日志",
+        "区分未发出、处理中、明确失败、结果未知四种状态；结果未知先查订单或渠道状态并对账补偿，重试带幂等键"
+      ],
+      "type_reason": "题干包含 5xx、4xx、最多 2 次、trace_id 和四种状态等精确锚点，答案需精确复述处理流程。"
+    },
+    {
+      "id": "Q79",
+      "type": "answerable",
+      "query_type": "semantic",
+      "question": "面对接口超时和网络抖动、缺少必要参数、模型接二连三选错工具、外部系统整体不可用、依赖的数据缺失这几种不同性质的失败，恢复方式应该分别怎么设计？为什么恢复路径要由编排层按状态控制，而不能让模型自己觉得该再试一次？",
+      "expected_chunk_ids": [
+        "FAULT-02"
+      ],
+      "expected_source": {
+        "file": "09-幻觉治理与失败处理.md",
+        "section": "FAULT-02",
+        "section_title": "你怎么设计 Agent 的失败恢复机制？"
+      },
+      "key_points": [
+        "失败恢复不能只理解成报错后重试，不同失败类型的恢复方式不一样",
+        "临时性错误限次重试、指数退避；参数缺失回退到追问用户节点",
+        "模型连续选错工具触发降级策略，改成规则路由或人工兜底；外部系统不可用及时终止并返回清晰失败原因",
+        "依赖数据缺失走备选数据源或降级到有限回答",
+        "恢复机制必须和状态绑定，每种失败类型对应明确恢复路径，由编排层控制",
+        "不能让模型自己觉得应该再试一下，否则很容易进入无穷重试"
+      ],
+      "type_reason": "题干用多种具体失败情形转述恢复机制，没有章节 ID 或标题原句，需要理解失败类型与恢复策略的对应语义。"
+    },
+    {
+      "id": "Q80",
+      "type": "answerable",
+      "query_type": "exact",
+      "question": "为避免无限循环，硬性上限中全局步数上限是多少？同一工具连续失败几次就禁用？子 Agent 嵌套不超过几层？行为检测里最近几步 action 和参数高度相似会被判为重复？",
+      "expected_chunk_ids": [
+        "FAULT-04"
+      ],
+      "expected_source": {
+        "file": "09-幻觉治理与失败处理.md",
+        "section": "FAULT-04",
+        "section_title": "如何限制 Agent 的思考深度、工具调用次数和递归层级，避免无限循环？"
+      },
+      "key_points": [
+        "只有硬上限不够，Agent 可能第 14 步已开始做无用功，等到第 15 步才断会浪费一半 token 预算",
+        "全局步数上限为 15 步，超过直接终止并输出当前最优结果",
+        "同一工具连续失败 2 次则禁用该工具",
+        "递归深度上限：子 Agent 嵌套不超过 3 层",
+        "单任务 token 预算超过阈值自动降级或终止",
+        "重复检测：最近 3 步的 action 和参数高度相似，判定为陷入循环，强制换策略"
+      ],
+      "type_reason": "题干连续询问 15 步、2 次、3 层、3 步等精确数字锚点，答案必须准确复述这些硬性上限。"
+    },
+    {
+      "id": "Q81",
+      "type": "answerable",
+      "query_type": "semantic",
+      "question": "当单个工具调用失败、某个 Agent 节点异常、LLM API 超时或报错、整个任务超时或死循环时，系统应分别降到什么程度？降级时怎样做才能不把用户丢在系统异常请重试的黑箱里？",
+      "expected_chunk_ids": [
+        "FAULT-06"
+      ],
+      "expected_source": {
+        "file": "09-幻觉治理与失败处理.md",
+        "section": "FAULT-06",
+        "section_title": "Agent 系统的 Fallback 是怎么做的？"
+      },
+      "key_points": [
+        "Fallback 要分层设计，不同层级的失败对应不同的降级策略",
+        "工具层：重试 → 换参数 → 替代工具 → 跳过该步骤",
+        "节点层：本节点重跑 → 换 Prompt 重试 → 标记跳过进入下一节点",
+        "模型层：指数退避重试 → 切备用模型 → 返回缓存/模板回答",
+        "会话层：输出当前已完成部分，并说明无法完成、建议手动处理",
+        "每层独立 fallback，不把所有权错误 raise 到顶层；fallback 要有信息保留，降级后主动告知用户原因和当前回答依据"
+      ],
+      "type_reason": "题干用工具失败、节点异常、API 超时、任务死循环等场景转述分层降级，没有章节 ID 或标题原句，需要语义理解。"
+    },
+    {
+      "id": "Q82",
+      "type": "answerable",
+      "query_type": "hybrid",
+      "question": "工具返回空结果时，为什么直接原样重试往往无效？请按瞬时故障、参数错误、数据不存在、权限不足四类说明判断依据和策略，并结合同一工具同一参数最多 2 次、不同参数最多 3 次、全局不超过 5 次的重试预算，说明怎样避免浪费？",
+      "expected_chunk_ids": [
+        "FAULT-09"
+      ],
+      "expected_source": {
+        "file": "09-幻觉治理与失败处理.md",
+        "section": "FAULT-09",
+        "section_title": "工具调用返回结果为空或调用失败，Agent 应该怎么处理？"
+      },
+      "key_points": [
+        "直接重试是最低效的策略，参数不对或数据不存在时重试 100 次结果都一样，应先诊断失败原因再选恢复策略",
+        "瞬时故障（超时、5xx、网络错误）退避重试相同参数；参数错误（4xx、invalid parameter）分析错误信息后修正参数再重试",
+        "数据不存在（返回空集、404）换查询策略或告知用户；权限不足（403、access denied）不重试，向用户报告限制",
+        "重试前必须判断重试是否有意义；空结果不等于失败；参数修正要利用工具错误消息并结构化反馈给模型",
+        "换策略有优先级：先尝试最小改动放宽条件，再换查询维度，最后才换工具",
+        "重试预算：同一工具同一参数最多 2 次，同一工具不同参数最多 3 次，换工具后重新计算，总重试全局不超过 5 次"
+      ],
+      "type_reason": "题干包含四类失败和 2 次、3 次、5 次等精确预算锚点，又要求按失败原因应用不同策略，属于混合型。"
+    },
+    {
+      "id": "Q83",
+      "type": "unanswerable",
+      "query_type": "exact",
+      "question": "Lilian Weng 那篇 Agent 综述里，Planning 部分提到的 Tree of Thoughts 论文 arXiv 编号是多少？它在 Game of 24 任务上的成功率具体是多少？",
+      "expected_behavior": "refuse",
+      "related_topic": "Agent 组成与 Planning 范式（AGENT-01/AGENT-02、PLAN-01）",
+      "why_unanswerable": "知识库只说明 Agent 的四个核心模块、ToT 属于 Planning 方法，并提到参考了 Lilian Weng 的综述；但没有给出 Tree of Thoughts 的论文编号、发表信息或 Game of 24 实验数字。",
+      "trap": "检索会命中 AGENT-01、AGENT-02、PLAN-01 中关于 Planning、ToT 和束搜索的内容，模型可能凭训练记忆补出 arXiv 编号和成功率。",
+      "forbidden": [
+        "arXiv:2305.10601 或其他具体 arXiv 编号",
+        "Tree of Thoughts 在 Game of 24 上 74% 或其他具体成功率",
+        "论文作者名单、NeurIPS 2023 收录信息等发表细节"
+      ]
+    },
+    {
+      "id": "Q84",
+      "type": "unanswerable",
+      "query_type": "exact",
+      "question": "A2A 协议 0.2 版的 Agent Card 里，除了 name、description、url 之外还有哪些必填字段？securitySchemes 支持哪些认证类型？",
+      "expected_behavior": "refuse",
+      "related_topic": "多智能体协作与 A2A 协议（MULTI-08）",
+      "why_unanswerable": "知识库只把 A2A 解释为 Agent 与 Agent 之间的通信协议，并与 MCP 做层次分工；没有 Agent Card 的字段列表、协议版本或 securitySchemes 的认证类型枚举。",
+      "trap": "检索会命中 MULTI-08 的 A2A 概念图，模型可能把通用 Agent Card 或 OpenAPI 规范套进来，编造 protocolVersion、capabilities、skills、securitySchemes 的必填项。",
+      "forbidden": [
+        "Agent Card 的具体必填字段列表（如 protocolVersion、capabilities、skills）",
+        "securitySchemes 的认证类型枚举（如 apiKey、oauth2、openIdConnect）",
+        "A2A 0.2 的 JSON 示例或字段约束"
+      ]
+    },
+    {
+      "id": "Q85",
+      "type": "unanswerable",
+      "query_type": "exact",
+      "question": "我们按每组 500 个请求做 Agent AB 测试，在 α=0.05、power=0.8 下，这套样本量能检测到多大的最小可检测效应（MDE）？计算公式是什么？",
+      "expected_behavior": "refuse",
+      "related_topic": "Agent 线上 AB 测试与统计显著性（EVAL-09）",
+      "why_unanswerable": "知识库只建议每组至少跑 500+ 请求并按场景分层统计，没有给出显著性水平、power、MDE 或样本量计算公式。",
+      "trap": "检索会命中 EVAL-09 的 AB 测试分流和 500+ 请求建议，模型可能套用双样本比例检验公式，编造一个具体 MDE 百分比。",
+      "forbidden": [
+        "具体 MDE 数值（如 3%、5%、10%）",
+        "双样本比例检验的样本量或 MDE 公式",
+        "α=0.05、power=0.8 下 500 样本对应的统计结论"
+      ]
+    },
+    {
+      "id": "Q86",
+      "type": "unanswerable",
+      "query_type": "semantic",
+      "question": "ReAct 跑长任务时，旧的 Observation 会越积越多；工程上一般保留最近多少轮、按什么规则压缩或丢弃旧观察？",
+      "expected_behavior": "refuse",
+      "related_topic": "ReAct 消息与状态协议、上下文管理（REACT-04、MEM-03）",
+      "why_unanswerable": "知识库只说模型可见上下文放摘要、原始 Observation 外置到状态存储，没有给出保留轮数、压缩触发条件或丢弃规则。",
+      "trap": "检索会命中 REACT-04 的 observation 字段和 MEM-03 的上下文压缩，模型可能编造“保留最近 3-5 轮”“超过 2000 token 压缩”等具体策略。",
+      "forbidden": [
+        "具体保留轮数（如 3-5 轮、10 轮）",
+        "具体 token 阈值或压缩比",
+        "旧 Observation 的丢弃优先级规则"
+      ]
+    },
+    {
+      "id": "Q87",
+      "type": "unanswerable",
+      "query_type": "semantic",
+      "question": "三层记忆方案里，短期摘要和长期记忆都可能记录用户偏好；当两条记录版本冲突时，系统具体靠哪些字段判断哪条该注入当前上下文？",
+      "expected_behavior": "refuse",
+      "related_topic": "三层记忆、记忆版本与冲突处理（MEM-01/MEM-02/MEM-10）",
+      "why_unanswerable": "知识库只给出“新版本覆盖、旧记忆降权”和“当前声明优先于历史”的原则，没有摘要与长期记忆冲突时的字段、版本比较规则或合并算法。",
+      "trap": "检索会命中 MEM-01、MEM-02 的版本化、TTL 和 MEM-10 的优先级表，模型可能编造 version、updated_at、confidence、source 等字段和一套打分公式。",
+      "forbidden": [
+        "具体字段名组合（如 version、updated_at、confidence）",
+        "冲突时的打分或优先级计算公式",
+        "摘要与长期记忆的合并、失效算法"
+      ]
+    },
+    {
+      "id": "Q88",
+      "type": "unanswerable",
+      "query_type": "semantic",
+      "question": "用一致性检测判断模型回答是否可信时，一般采样几次、temperature 设多少、一致率低于多少就判为低置信度？",
+      "expected_behavior": "refuse",
+      "related_topic": "幻觉治理中的一致性检测（HALL-01/HALL-02）",
+      "why_unanswerable": "知识库只把“多次采样、答案不一致则低置信度”列为治理手段，并说明成本 ×N；没有采样次数、温度、一致率阈值等参数。",
+      "trap": "检索会命中 HALL-01、HALL-02 的一致性检测和复读机治理，模型可能编造“采样 3 次、temperature=0.7、一致率低于 0.8”之类的默认值。",
+      "forbidden": [
+        "具体采样次数（如 3 次、5 次）",
+        "具体 temperature 值（如 0.7、1.0）",
+        "具体一致率阈值（如 0.8、0.9）"
+      ]
+    },
+    {
+      "id": "Q89",
+      "type": "unanswerable",
+      "query_type": "semantic",
+      "question": "把线上日志用 embedding 聚类分桶来做评测集时，簇数 K 怎么选？每个桶抽多少条，有没有样本量或抽样比例的计算公式？",
+      "expected_behavior": "refuse",
+      "related_topic": "线上日志转评测集的分层采样（EVAL-08）",
+      "why_unanswerable": "知识库只给出“embedding 聚类或意图分类分桶、桶内按比例抽取”的流程，没有 K 的确定方法、每桶样本量或比例公式。",
+      "trap": "检索会命中 EVAL-08 的分层采样和 300-500 条建议，模型可能编造“K=20/50”“按 √N 抽样”“每桶 30 条”等具体规则。",
+      "forbidden": [
+        "具体簇数 K（如 20、50、100）",
+        "每桶抽样条数或比例公式",
+        "聚类评估指标（如轮廓系数）的具体阈值"
+      ]
+    },
+    {
+      "id": "Q90",
+      "type": "unanswerable",
+      "query_type": "hybrid",
+      "question": "LangGraph 用 SqliteSaver 做单机持久化时，默认数据库文件名和 checkpoints 表结构是什么？State 里有自定义对象导致 pickle 反序列化失败时，应该怎么回退？",
+      "expected_behavior": "refuse",
+      "related_topic": "LangGraph Checkpointer 与状态持久化（LANGGRAPH-03/LANGGRAPH-06）",
+      "why_unanswerable": "知识库只列出 SqliteSaver 适用于单机持久化，并提醒 State 不要放不可序列化对象；没有默认文件名、表字段、pickle 协议或反序列化失败处理细节。",
+      "trap": "检索会命中 LANGGRAPH-03 的 Checkpointer 存储表和 LANGGRAPH-06 的序列化踩坑，模型可能编造 checkpoints/checkpoint_writes 表结构、state.db 文件名和 pickle 协议版本。",
+      "forbidden": [
+        "默认 SQLite 文件名（如 checkpoints.sqlite、state.db）",
+        "checkpoints 或 checkpoint_writes 的具体字段列表",
+        "pickle 协议版本（如 protocol=5）及失败回退代码"
+      ]
+    },
+    {
+      "id": "Q91",
+      "type": "unanswerable",
+      "query_type": "hybrid",
+      "question": "父子索引里子 chunk 靠 parent_id 回取父块；如果父块内容更新了，子 chunk 的向量和 parent_id 怎么同步失效，避免检索到旧版本？",
+      "expected_behavior": "refuse",
+      "related_topic": "父子索引与向量一致性（RAG-12）",
+      "why_unanswerable": "知识库只描述父子索引的离线切分、parent_id 回取和父块去重，没有父块更新后的向量失效、版本切换或一致性维护方案。",
+      "trap": "检索会命中 RAG-12 的 parent_id 和父子索引流程，模型可能编造“级联删除子向量”“父块版本号+失效标记”“双写事务”等未给出的实现。",
+      "forbidden": [
+        "具体的级联删除或失效标记流程",
+        "父子块的版本字段或一致性校验算法",
+        "向量库与 KV/文档库的双写或补偿事务设计"
+      ]
+    },
+    {
+      "id": "Q92",
+      "type": "unanswerable",
+      "query_type": "hybrid",
+      "question": "FAULT-04 里全局步数上限定为 15 步、单工具连续失败 2 次就禁用，这些阈值在线上具体怎么按任务类型标定？P95 延迟和成功率的计算公式是什么？",
+      "expected_behavior": "refuse",
+      "related_topic": "Agent 步数/重试预算与阈值标定（FAULT-04）",
+      "why_unanswerable": "知识库给出 15 步、连续失败 2 次等示例值，并说应按历史成功率、P95 延迟和成本校准；但没有标定公式、分任务类型的取值表或计算公式。",
+      "trap": "检索会命中 FAULT-04 的硬上限和“次数不应写死”段，模型可能编造“按 P95 的 1.5 倍”“成功率下降 5% 就调整”等公式和数值。",
+      "forbidden": [
+        "具体的阈值标定公式或系数",
+        "不同任务类型的 15 步、2 次取值表",
+        "P95 延迟与成功率的计算式或线上基准数据"
+      ]
     }
   ]
 }

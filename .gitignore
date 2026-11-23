@@ -11,6 +11,9 @@ env/
 build/
 dist/
 
+# RAG 索引产物
+index/
+
 # 测试与缓存
 .pytest_cache/
 .mypy_cache/

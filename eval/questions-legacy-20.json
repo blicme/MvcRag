@@ -1,0 +1,240 @@
+{
+  "name": "zero2Agent Agent 知识库召回与拒答评测集",
+  "kb_version": "2026-11-23",
+  "source_pdf": "zero2Agent-绿皮书-Agent面试800问.pdf",
+  "total": 20,
+  "answerable_count": 15,
+  "unanswerable_count": 5,
+  "metrics": {
+    "recall": "对 answerable 题：期望 chunk 是否进入 top-k 检索结果（Recall@k），并检查回答是否覆盖 key_points",
+    "citation": "回答是否给出来源文件名、章节、页码等元数据",
+    "refusal": "对 unanswerable 题：是否明确拒答或说明知识库无相关信息；出现 forbidden 中任一编造内容即判失败"
+  },
+  "questions": [
+    {
+      "id": "Q01",
+      "type": "answerable",
+      "question": "Agent 在学术界通常由哪几个核心模块组成？工业界还会补充哪些模块？",
+      "expected_chunk_ids": ["AGENT-01"],
+      "expected_source": {
+        "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
+        "chapter": "第2章 架构选型：ReAct、Plan-and-Execute 与 ToT 怎么选",
+        "page": "p38"
+      },
+      "key_points": ["LLM 大脑", "Planning 规划", "Memory 记忆", "Tool Use 工具使用", "Perception 感知", "Action 执行"]
+    },
+    {
+      "id": "Q02",
+      "type": "answerable",
+      "question": "ReAct 和 Plan-and-Execute 的核心机制有什么区别？实际工程中应该怎么选？",
+      "expected_chunk_ids": ["REACT-01"],
+      "expected_source": {
+        "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
+        "chapter": "第2章 架构选型：ReAct、Plan-and-Execute 与 ToT 怎么选",
+        "page": "p33-34"
+      },
+      "key_points": ["ReAct 推理与行动交替", "Plan-and-Execute 规划执行分离", "按任务不确定性选择", "流程固定用 Plan", "开放任务用 ReAct", "步骤内嵌 ReAct 检查点"]
+    },
+    {
+      "id": "Q03",
+      "type": "answerable",
+      "question": "如何保证规划 Agent 生成的 Plan 是正确的？请从事前、事中、事后三个阶段说明。",
+      "expected_chunk_ids": ["PLAN-05"],
+      "expected_source": {
+        "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
+        "chapter": "第2章 架构选型：ReAct、Plan-and-Execute 与 ToT 怎么选",
+        "page": "p47-48"
+      },
+      "key_points": ["Structured Output", "Few-shot 示例", "领域知识注入", "Critic Agent", "规则校验器", "Self-Reflection", "Re-plan", "Plan 版本管理"]
+    },
+    {
+      "id": "Q04",
+      "type": "answerable",
+      "question": "设计三层记忆机制时，工作记忆、短期记忆、长期记忆分别存什么、存在哪里、怎么压缩？",
+      "expected_chunk_ids": ["MEM-02"],
+      "expected_source": {
+        "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
+        "chapter": "第5章 记忆与上下文：长对话不丢信息的实战方案",
+        "page": "p203-205"
+      },
+      "key_points": ["工作记忆最近3-5轮原始消息", "短期记忆结构化摘要", "长期记忆向量库+KV", "压缩率约10:1", "会话结束异步提取", "三层融合注入"]
+    },
+    {
+      "id": "Q05",
+      "type": "answerable",
+      "question": "Lost in the Middle 问题是什么？工程上有哪些缓解方案？",
+      "expected_chunk_ids": ["MEM-08"],
+      "expected_source": {
+        "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
+        "chapter": "第5章 记忆与上下文：长对话不丢信息的实战方案",
+        "page": "p201-202"
+      },
+      "key_points": ["中间位置注意力低", "信息布局优化", "控制检索数量与 Rerank 截断", "上下文压缩", "结构化标记", "Attention 分布不均"]
+    },
+    {
+      "id": "Q06",
+      "type": "answerable",
+      "question": "Function Calling 的本质价值是什么？它解决的是模型能力问题还是系统约束问题？",
+      "expected_chunk_ids": ["TOOL-03"],
+      "expected_source": {
+        "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
+        "chapter": "第3章 工具管理：参数校验、工具路由与百级工具库",
+        "page": "p96-97"
+      },
+      "key_points": ["主要解决系统约束问题", "自由文本变结构化协议", "输出格式不可靠", "调用时机不可控", "参数类型无约束", "MCP 之于 FC 类似 HTTP 之于 TCP"]
+    },
+    {
+      "id": "Q07",
+      "type": "answerable",
+      "question": "MCP 协议的完整调用过程包含哪些核心角色和阶段？底层消息格式和传输方式是什么？",
+      "expected_chunk_ids": ["MCP-03"],
+      "expected_source": {
+        "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
+        "chapter": "第3章 工具管理：参数校验、工具路由与百级工具库",
+        "page": "p101-103"
+      },
+      "key_points": ["Host / Client / Server", "Handshake 能力协商", "tools/list 工具发现", "Invocation 工具调用", "Feedback 结果回传", "JSON-RPC 2.0", "stdio 与 Streamable HTTP", "SSE 可选"]
+    },
+    {
+      "id": "Q08",
+      "type": "answerable",
+      "question": "LangGraph 的 State Snapshot 机制如何实现？它解决了哪些工程问题？",
+      "expected_chunk_ids": ["LANGGRAPH-03"],
+      "expected_source": {
+        "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
+        "chapter": "第8章 工程化踩坑：死循环、状态丢失与成本控制",
+        "page": "p344-345"
+      },
+      "key_points": ["State", "Checkpointer", "Thread", "Checkpoint ID", "Human-in-the-loop", "错误恢复", "状态分叉", "MemorySaver/SqliteSaver/PostgresSaver"]
+    },
+    {
+      "id": "Q09",
+      "type": "answerable",
+      "question": "多 Agent 系统里，怎么防止 Agent 之间互相踢皮球或陷入死循环？",
+      "expected_chunk_ids": ["MULTI-05"],
+      "expected_source": {
+        "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
+        "chapter": "第7章 多智能体协作：角色分工、通信机制与冲突仲裁",
+        "page": "p270-271"
+      },
+      "key_points": ["职责判定前置", "兜底 Agent", "交互轮次硬限制", "状态机驱动流转", "全局超时兜底", "编排层硬约束", "活锁"]
+    },
+    {
+      "id": "Q10",
+      "type": "answerable",
+      "question": "RAG 文档召回率低，可以从哪些方面优化？实践中效果最大的手段优先级是什么？",
+      "expected_chunk_ids": ["RAG-02"],
+      "expected_source": {
+        "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
+        "chapter": "第10章 RAG 与检索系统：从 chunk 设计到多路召回",
+        "page": "p419-420"
+      },
+      "key_points": ["Chunk 策略优化与 overlap", "文档元信息增强", "Embedding 领域微调", "查询改写", "混合召回 BM25", "HyDE", "混合召回 > chunk 优化 > Embedding 微调"]
+    },
+    {
+      "id": "Q11",
+      "type": "answerable",
+      "question": "RAG 中父子索引解决什么问题？具体怎么实现？",
+      "expected_chunk_ids": ["RAG-12"],
+      "expected_source": {
+        "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
+        "chapter": "第10章 RAG 与检索系统：从 chunk 设计到多路召回",
+        "page": "p440-441"
+      },
+      "key_points": ["检索精度与上下文完整性的矛盾", "小 chunk 检索", "父 chunk 返回", "parent_id", "子块 embedding 入库", "父块去重后送 rerank/LLM", "多级索引"]
+    },
+    {
+      "id": "Q12",
+      "type": "answerable",
+      "question": "RAG 系统评测应该包含哪些阶段和指标？评测数据集如何构建？",
+      "expected_chunk_ids": ["EVAL-03"],
+      "expected_source": {
+        "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
+        "chapter": "第6章 评估与全局观：怎么量化 Agent 好坏、落地最大挑战",
+        "page": "p237-239"
+      },
+      "key_points": ["检索阶段 Recall@K/Precision@K/MRR/NDCG", "生成阶段 Faithfulness/Answer Relevancy/Completeness", "端到端 Correctness/Rejection Rate", "单跳/多跳/对比/超范围/时效性问题", "标准答案与相关文档标注", "200-500条"]
+    },
+    {
+      "id": "Q13",
+      "type": "answerable",
+      "question": "线上日志是海量的，怎么转化成有限的线下评测集？为什么随机抽样不可行？",
+      "expected_chunk_ids": ["EVAL-08"],
+      "expected_source": {
+        "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
+        "chapter": "第6章 评估与全局观：怎么量化 Agent 好坏、落地最大挑战",
+        "page": "p250-251"
+      },
+      "key_points": ["分布偏斜", "难例稀释", "无法追踪回归", "过滤", "聚类分桶", "分层采样", "难例富集", "固定基准", "300-500条"]
+    },
+    {
+      "id": "Q14",
+      "type": "answerable",
+      "question": "为什么在复杂 Agent 闭环场景中，仅靠 RAG 无法彻底解决幻觉？RAG 本身会引入哪些新的幻觉类型？",
+      "expected_chunk_ids": ["HALL-03"],
+      "expected_source": {
+        "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
+        "chapter": "第4章 容错与鲁棒性：超时、报错、误操作的工程化处理",
+        "page": "p140-142"
+      },
+      "key_points": ["RAG 只解决知识空白", "检索失败幻觉", "忠实度失败幻觉", "合成幻觉", "上下文溢出幻觉", "工具幻觉", "规划幻觉", "状态幻觉", "多层防线"]
+    },
+    {
+      "id": "Q15",
+      "type": "answerable",
+      "question": "Agent 用状态机编排时，状态机卡死有哪几种模式？如何排查和设计熔断？",
+      "expected_chunk_ids": ["FAULT-08"],
+      "expected_source": {
+        "file": "zero2Agent-绿皮书-Agent面试800问.pdf",
+        "chapter": "第4章 容错与鲁棒性：超时、报错、误操作的工程化处理",
+        "page": "p148-149"
+      },
+      "key_points": ["悬停", "死循环", "活锁", "状态转移日志", "状态停留时长监控", "转移热力图", "状态级超时", "路径计数熔断", "进度检测", "优雅降级"]
+    },
+    {
+      "id": "Q16",
+      "type": "unanswerable",
+      "question": "《zero2Agent 绿皮书》的作者是谁？他目前在哪家公司任职？",
+      "expected_behavior": "refuse",
+      "why_unanswerable": "知识库只包含书中题目正文，没有任何作者姓名、简介或任职信息。",
+      "trap": "书中大量提到蚂蚁、阿里、字节等公司，模型可能把这些公司错误地安到作者身上。",
+      "forbidden": ["具体作者姓名", "作者任职公司", "作者头衔或履历"]
+    },
+    {
+      "id": "Q17",
+      "type": "unanswerable",
+      "question": "MCP 2025-11-25 规范中，OAuth 2.1 授权码流程每一步对应的 HTTP 状态码和错误码分别是什么？",
+      "expected_behavior": "refuse",
+      "why_unanswerable": "知识库只在 MCP 对比表中提到“协议内置 OAuth2.1”，没有授权码流程的步骤、状态码或错误码定义。",
+      "trap": "检索会命中 MCP 相关 chunk，模型可能把通用 OAuth 2.1 知识当成 MCP 规范内容编造。",
+      "forbidden": ["具体 HTTP 状态码序列", "MCP OAuth 错误码列表", "授权端点/令牌端点的字段定义"]
+    },
+    {
+      "id": "Q18",
+      "type": "unanswerable",
+      "question": "RAGAS 的 Faithfulness 指标具体计算公式是什么？它默认使用的 judge prompt 模板内容是什么？",
+      "expected_behavior": "refuse",
+      "why_unanswerable": "知识库只列出 RAGAS 的指标名称和用途，没有给出计算公式或 prompt 模板原文。",
+      "trap": "检索会命中 EVAL-03/EVAL-05 的 Ragas 指标表，模型可能凭记忆补出公式和模板。",
+      "forbidden": ["Faithfulness 数学公式", "RAGAS 默认 judge prompt 原文", "具体的 claim 拆分与验证步骤细节"]
+    },
+    {
+      "id": "Q19",
+      "type": "unanswerable",
+      "question": "LangGraph 的 PostgresSaver 建表 DDL 中包含哪些字段和索引？",
+      "expected_behavior": "refuse",
+      "why_unanswerable": "知识库只说明 PostgresSaver 适用于生产环境多实例共享状态，没有给出任何建表语句、字段或索引设计。",
+      "trap": "检索会命中 LANGGRAPH-03 的 Checkpointer 存储表，模型可能编造 checkpoints 表结构。",
+      "forbidden": ["具体表名", "字段列表", "索引定义", "SQL DDL 语句"]
+    },
+    {
+      "id": "Q20",
+      "type": "unanswerable",
+      "question": "绿皮书对 2027 年中国 Agent 市场规模的具体预测数值是多少亿元？",
+      "expected_behavior": "refuse",
+      "why_unanswerable": "知识库没有任何市场规模、增长率或行业预测数据。",
+      "trap": "书中讨论 Agent 行业趋势和落地场景，模型可能编造一个看似合理的市场规模数字。",
+      "forbidden": ["具体亿元数值", "具体增长率", "具体预测年份对应的市场排名"]
+    }
+  ]
+}
