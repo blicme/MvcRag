@@ -29,7 +29,7 @@ import os
 import re
 import sys
 import warnings
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Callable
 
@@ -47,10 +47,11 @@ from langchain_anthropic import ChatAnthropic
 from langchain_community.document_loaders import DirectoryLoader, TextLoader
 from langchain_community.vectorstores import FAISS
 from langchain_core.documents import Document
+from langchain_core.embeddings import Embeddings
 from langchain_core.messages import HumanMessage, SystemMessage
-from langchain_huggingface import HuggingFaceEmbeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 from rank_bm25 import BM25Okapi
+from sentence_transformers import SentenceTransformer
 
 jieba.setLogLevel(logging.WARNING)
 
@@ -63,15 +64,22 @@ def _path_from_env(name: str, default: str) -> Path:
     return path if path.is_absolute() else BASE_DIR / path
 
 
+def _env_flag(name: str, default: str = "1") -> bool:
+    return os.getenv(name, default).strip().lower() not in ("0", "false", "no", "off")
+
+
 KB_DIR = _path_from_env("RAG_KB_DIR", "agent-kb")
 INDEX_DIR = _path_from_env("RAG_INDEX_DIR", "index/faiss_kb")
 
 CHAT_MODEL = os.getenv("RAG_CHAT_MODEL", "deepseek-v4.1-flash-1017")
 BASE_URL = os.getenv("ANTHROPIC_BASE_URL", "https://dashscope.aliyuncs.com/apps/anthropic")
 API_KEY = os.getenv("ANTHROPIC_API_KEY") or os.getenv("ANTHROPIC_AUTH_TOKEN")
-EMBEDDING_MODEL = os.getenv(
-    "RAG_EMBEDDING_MODEL",
-    "sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2",
+EMBEDDING_MODEL = os.getenv("RAG_EMBEDDING_MODEL", "BAAI/bge-small-zh-v1.5")
+_EMBEDDING_INSTRUCTION_ENV = os.getenv("RAG_EMBEDDING_QUERY_INSTRUCTION")
+EMBEDDING_QUERY_INSTRUCTION = (
+    _EMBEDDING_INSTRUCTION_ENV
+    if _EMBEDDING_INSTRUCTION_ENV is not None
+    else ("为这个句子生成表示以用于检索相关文章：" if "bge" in EMBEDDING_MODEL.lower() else "")
 )
 
 CHUNK_SIZE = int(os.getenv("RAG_CHUNK_SIZE", "800"))
@@ -82,9 +90,14 @@ RETRIEVAL_MODE = os.getenv("RAG_RETRIEVAL", "hybrid").lower()
 RRF_K = int(os.getenv("RAG_RRF_K", "20"))
 RRF_VECTOR_WEIGHT = float(os.getenv("RAG_RRF_VECTOR_WEIGHT", "1.0"))
 RRF_BM25_WEIGHT = float(os.getenv("RAG_RRF_BM25_WEIGHT", "1.5"))
-PARENT_CHILD_ENABLED = os.getenv("RAG_PARENT_CHILD", "1").strip().lower() not in (
-    "0", "false", "no", "off",
-)
+PARENT_CHILD_ENABLED = _env_flag("RAG_PARENT_CHILD")
+SKIP_APPENDIX = _env_flag("RAG_SKIP_APPENDIX")
+QUERY_REWRITE_ENABLED = _env_flag("RAG_QUERY_REWRITE")
+RERANK_ENABLED = _env_flag("RAG_RERANK")
+RERANK_MODEL = os.getenv("RAG_RERANK_MODEL", "BAAI/bge-reranker-base")
+RERANK_CANDIDATES = int(os.getenv("RAG_RERANK_CANDIDATES", "20"))
+RERANK_BLEND = float(os.getenv("RAG_RERANK_BLEND", "0.25"))
+EVIDENCE_GATE_ENABLED = _env_flag("RAG_EVIDENCE_GATE")
 REFUSAL = "[无相关证据]"
 
 SYSTEM_PROMPT = """你是一个严谨的中文知识库问答助手。
@@ -190,6 +203,8 @@ def build_sections() -> list[Document]:
         source_chapters = _meta_list(frontmatter.get("source_chapters"))
 
         for section in _split_sections(body):
+            if SKIP_APPENDIX and ("原始章节" in section["title"] or "附录" in section["title"]):
+                continue
             metadata = {
                 "source": source_path.name,
                 "source_path": source_path.as_posix(),
@@ -262,20 +277,37 @@ def build_documents(sections: list[Document] | None = None) -> list[Document]:
 # Embedding 与索引
 # ---------------------------------------------------------------------------
 
-def make_embeddings() -> HuggingFaceEmbeddings:
-    """优先离线加载本地缓存模型；没有缓存时再联网下载。"""
-    common = {
-        "model_name": EMBEDDING_MODEL,
-        "encode_kwargs": {"normalize_embeddings": True},
-    }
-    try:
-        return HuggingFaceEmbeddings(
-            model_kwargs={"local_files_only": True},
-            **common,
+class LocalEmbeddings(Embeddings):
+    """SentenceTransformer 包装：文档不加前缀，查询加 BGE 检索指令。"""
+
+    def __init__(self, model_name: str, query_instruction: str = ""):
+        self.model_name = model_name
+        self.query_instruction = query_instruction
+        try:
+            self.model = SentenceTransformer(model_name, local_files_only=True)
+        except Exception as exc:  # noqa: BLE001 - 回退到联网加载
+            print(f"[提示] 本地未找到 embedding 模型，尝试联网加载：{exc}", file=sys.stderr)
+            self.model = SentenceTransformer(model_name)
+
+    def embed_documents(self, texts: list[str]) -> list[list[float]]:
+        vectors = self.model.encode(
+            list(texts),
+            normalize_embeddings=True,
+            show_progress_bar=False,
         )
-    except Exception as exc:  # noqa: BLE001 - 回退到联网加载
-        print(f"[提示] 本地未找到 embedding 模型，尝试联网加载：{exc}", file=sys.stderr)
-        return HuggingFaceEmbeddings(**common)
+        return vectors.tolist()
+
+    def embed_query(self, text: str) -> list[float]:
+        vector = self.model.encode(
+            self.query_instruction + text,
+            normalize_embeddings=True,
+            show_progress_bar=False,
+        )
+        return vector.tolist()
+
+
+def make_embeddings() -> LocalEmbeddings:
+    return LocalEmbeddings(EMBEDDING_MODEL, EMBEDDING_QUERY_INSTRUCTION)
 
 
 def kb_fingerprint() -> dict[str, Any]:
@@ -284,8 +316,9 @@ def kb_fingerprint() -> dict[str, Any]:
         stat = path.stat()
         files[path.relative_to(KB_DIR).as_posix()] = [stat.st_size, stat.st_mtime_ns]
     return {
-        "schema_version": 2,
+        "schema_version": 3,
         "embedding_model": EMBEDDING_MODEL,
+        "embedding_query_instruction": EMBEDDING_QUERY_INSTRUCTION,
         "chunk_size": CHUNK_SIZE,
         "chunk_overlap": CHUNK_OVERLAP,
         "files": files,
@@ -393,6 +426,7 @@ class Hit:
     vector_score: float | None = None
     bm25_score: float | None = None
     rrf_score: float | None = None
+    rerank_score: float | None = None
     parent_doc: Document | None = None
 
     @property
@@ -417,6 +451,8 @@ class RetrievalResult:
     bm25_best: float
     mode: str
     parent_child: bool = False
+    rerank_used: bool = False
+    queries: list[str] = field(default_factory=list)
 
 
 def tokenize_zh(text: str) -> list[str]:
@@ -583,9 +619,31 @@ def _dedupe_sections(hits: list[Hit], top_k: int) -> list[Hit]:
     return out
 
 
+_RERANKER_CACHE: dict[str, Any] = {}
+
+
+def _get_reranker():
+    if not RERANK_ENABLED:
+        return None
+    if "model" in _RERANKER_CACHE:
+        return _RERANKER_CACHE["model"]
+    try:
+        from sentence_transformers import CrossEncoder
+
+        try:
+            model = CrossEncoder(RERANK_MODEL, max_length=512, local_files_only=True)
+        except TypeError:
+            model = CrossEncoder(RERANK_MODEL, max_length=512)
+        _RERANKER_CACHE["model"] = model
+    except Exception as exc:  # noqa: BLE001 - 精排不可用时不阻断检索
+        print(f"[提示] reranker 加载失败，跳过精排：{exc}", file=sys.stderr)
+        _RERANKER_CACHE["model"] = None
+    return _RERANKER_CACHE["model"]
+
+
 def retrieve(
     store: FAISS,
-    query: str,
+    query: str | list[str],
     top_k: int,
     metadata_filter: Callable[[dict[str, Any]], bool] | None = None,
     *,
@@ -595,8 +653,11 @@ def retrieve(
     vector_weight: float | None = None,
     bm25_weight: float | None = None,
     use_parent: bool | None = None,
+    use_rerank: bool | None = None,
+    rerank_query: str | None = None,
+    rerank_candidates: int | None = None,
 ) -> RetrievalResult:
-    """向量 / BM25 / 混合检索；命中子块后可选回取整节父块。"""
+    """向量 / BM25 / 混合检索；支持多查询 RRF 和 Cross-Encoder 精排。"""
     mode = (mode or RETRIEVAL_MODE).lower()
     if mode not in ("hybrid", "vector", "bm25"):
         raise SystemExit(f"未知检索模式：{mode}（可选 hybrid/vector/bm25）")
@@ -604,32 +665,92 @@ def retrieve(
     vector_weight = RRF_VECTOR_WEIGHT if vector_weight is None else vector_weight
     bm25_weight = RRF_BM25_WEIGHT if bm25_weight is None else bm25_weight
     use_parent = PARENT_CHILD_ENABLED if use_parent is None else use_parent
+    use_rerank = RERANK_ENABLED if use_rerank is None else use_rerank
+    rerank_candidates = RERANK_CANDIDATES if rerank_candidates is None else rerank_candidates
 
-    if mode == "vector":
-        candidate_n = min(max(top_k * 4, 12), 30)
-        vector_hits = _vector_candidates(store, query, candidate_n, metadata_filter, fetch_k)
-        bm25_hits: list[Hit] = []
+    if isinstance(query, str):
+        queries = [query]
     else:
-        candidate_n = min(max(top_k * 5, 20), 40)
-        vector_hits = (
-            _vector_candidates(store, query, candidate_n, metadata_filter, fetch_k)
-            if mode == "hybrid"
-            else []
-        )
-        bm25_hits = _bm25_candidates(store, query, candidate_n, metadata_filter)
+        queries = list(dict.fromkeys(q.strip() for q in query if q and q.strip()))
+    if not queries:
+        queries = [""]
+    rerank_query = rerank_query or queries[0]
 
-    vector_best = vector_hits[0].score if vector_hits else 0.0
-    bm25_best = bm25_hits[0].score if bm25_hits else 0.0
+    candidate_n = (
+        min(max(top_k * 4, 12), 30)
+        if mode == "vector"
+        else min(max(top_k * 5, 20), 40)
+    )
+    per_query_hits: list[list[Hit]] = []
+    vector_best = 0.0
+    bm25_best = 0.0
 
-    if mode == "vector":
-        hits = _dedupe_sections(vector_hits, top_k)
-    elif mode == "bm25":
-        hits = _dedupe_sections(bm25_hits, top_k)
+    for search_query in queries:
+        if mode == "vector":
+            vector_hits = _vector_candidates(
+                store, search_query, candidate_n, metadata_filter, fetch_k
+            )
+            bm25_hits: list[Hit] = []
+        else:
+            vector_hits = (
+                _vector_candidates(store, search_query, candidate_n, metadata_filter, fetch_k)
+                if mode == "hybrid"
+                else []
+            )
+            bm25_hits = _bm25_candidates(store, search_query, candidate_n, metadata_filter)
+
+        if vector_hits:
+            vector_best = max(vector_best, vector_hits[0].score)
+        if bm25_hits:
+            bm25_best = max(bm25_best, bm25_hits[0].score)
+
+        if mode == "vector":
+            per_query_hits.append(vector_hits)
+        elif mode == "bm25":
+            per_query_hits.append(bm25_hits)
+        else:
+            per_query_hits.append(
+                _rrf_fuse(vector_hits, bm25_hits, rrf_k, vector_weight, bm25_weight)
+            )
+
+    if len(per_query_hits) == 1:
+        candidates = per_query_hits[0]
     else:
-        hits = _dedupe_sections(
-            _rrf_fuse(vector_hits, bm25_hits, rrf_k, vector_weight, bm25_weight),
-            top_k,
-        )
+        candidates = _rrf_fuse(per_query_hits[0], per_query_hits[1], rrf_k, 1.0, 1.0)
+        for extra in per_query_hits[2:]:
+            candidates = _rrf_fuse(candidates, extra, rrf_k, 1.0, 1.0)
+
+    rerank_used = False
+    reranker = _get_reranker() if use_rerank else None
+    if reranker is not None and candidates:
+        pool = candidates[: max(rerank_candidates, top_k)]
+        try:
+            base_scores = [hit.score for hit in pool]
+            scores = reranker.predict(
+                [(rerank_query, hit.doc.page_content) for hit in pool]
+            )
+
+            def _minmax(values: list[float]) -> list[float]:
+                low, high = min(values), max(values)
+                if high - low < 1e-9:
+                    return [0.0 for _ in values]
+                return [(value - low) / (high - low) for value in values]
+
+            base_norm = _minmax(base_scores)
+            rerank_values = [float(score) for score in scores]
+            rerank_norm = _minmax(rerank_values)
+            for hit, raw_score, base, reranked in zip(
+                pool, rerank_values, base_norm, rerank_norm
+            ):
+                hit.rerank_score = raw_score
+                hit.score = (1.0 - RERANK_BLEND) * base + RERANK_BLEND * reranked
+            pool.sort(key=lambda hit: hit.score, reverse=True)
+            candidates = pool + candidates[len(pool):]
+            rerank_used = True
+        except Exception as exc:  # noqa: BLE001 - 精排失败不影响基础检索
+            print(f"[提示] 精排失败，使用融合排序：{exc}", file=sys.stderr)
+
+    hits = _dedupe_sections(candidates, top_k)
 
     if use_parent and hits:
         parents = _load_parents(store)
@@ -642,6 +763,8 @@ def retrieve(
         bm25_best=bm25_best,
         mode=mode,
         parent_child=use_parent,
+        rerank_used=rerank_used,
+        queries=queries,
     )
 
 
@@ -672,6 +795,7 @@ def make_llm() -> ChatAnthropic:
         max_tokens=2048,
         temperature=0,
         timeout=180,
+        max_retries=2,
     )
 
 
@@ -709,6 +833,106 @@ def is_refusal(text: str) -> bool:
         return True
     compact = re.sub(r"\s+", "", stripped)
     return len(compact) <= 100 and any(p in compact for p in REFUSAL_PHRASES)
+
+
+def _parse_json_object(text: str) -> dict[str, Any]:
+    match = re.search(r"\{.*\}", text, re.DOTALL)
+    if not match:
+        return {}
+    try:
+        data = json.loads(match.group(0))
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def rewrite_query(question: str, llm: ChatAnthropic | None = None) -> str:
+    """把口语化/指代不清的问题改写成适合检索的查询；失败时返回原问题。"""
+    prompt = (
+        "把下面的用户问题改写成适合知识库检索的中文查询。\n"
+        "规则：只改写表达，不回答问题，不新增事实或约束；"
+        "保留专有名词、英文术语、章节 ID 和数字；"
+        "补全指代但不要猜测未知信息；如果问题已经清楚，原样返回。"
+        "只输出改写后的查询，不要解释、不要引号。\n"
+        f"用户问题：{question}"
+    )
+    try:
+        llm = llm or make_llm()
+        response = llm.invoke(
+            [
+                SystemMessage(content="你是查询改写器，只输出改写后的查询。"),
+                HumanMessage(content=prompt),
+            ]
+        )
+        text = _extract_text(response).strip()
+        first_line = text.splitlines()[0].strip() if text else ""
+        first_line = first_line.strip("`\"'“”")
+        first_line = re.sub(
+            r"^(改写后|改写|检索查询|query)\s*[:：]\s*",
+            "",
+            first_line,
+            flags=re.IGNORECASE,
+        ).strip()
+        if first_line and len(first_line) <= 300:
+            return first_line
+    except Exception:
+        pass
+    return question
+
+
+def evidence_sufficient(
+    question: str,
+    hits: list[Hit],
+    llm: ChatAnthropic | None = None,
+) -> bool | None:
+    """Self-RAG 风格证据门：资料是否足以回答核心问题；None 表示无法判断。"""
+    if not hits:
+        return False
+    blocks: list[str] = []
+    for index, hit in enumerate(hits, 1):
+        doc = hit.context_doc
+        meta = doc.metadata
+        blocks.append(
+            f"【资料 {index}】来源: {meta['source']} 第{meta['section']}节 · "
+            f"{meta['section_title']}\n{doc.page_content}"
+        )
+    context = "\n\n".join(blocks)
+    prompt = (
+        "你是证据审查器。判断【检索资料】是否足以回答【用户问题】的核心要求。\n"
+        "规则：\n"
+        "1. 只有当问题的核心答案（用户最想知道的结论或操作）在资料中找不到时，"
+        "才判为 insufficient。\n"
+        "2. 如果资料覆盖了核心内容，只是缺少某个次要细节（少一个数字、少一个边界条件、"
+        "少一个例子），判为 sufficient，并在 reason 中说明缺口。\n"
+        "3. 如果问题明确要求某个具体字段、公式、参数、版本号、代码或表结构，"
+        "而资料完全没有给出这个核心项，判为 insufficient。\n"
+        "4. 不要因为资料没有逐条覆盖问题的所有子问题就判 insufficient；"
+        "看核心要求是否被满足。\n"
+        '只输出 JSON：{"sufficient": true, "reason": "一句话"} 或 '
+        '{"sufficient": false, "reason": "一句话"}。\n'
+        f"【用户问题】\n{question}\n\n【检索资料】\n{context}"
+    )
+    try:
+        llm = llm or make_llm()
+        response = llm.invoke(
+            [
+                SystemMessage(content="你是严谨的证据审查器，只输出 JSON。"),
+                HumanMessage(content=prompt),
+            ]
+        )
+        data = _parse_json_object(_extract_text(response))
+        value = data.get("sufficient")
+        if isinstance(value, bool):
+            return value
+        if isinstance(value, str):
+            lowered = value.strip().lower()
+            if lowered in ("true", "yes", "sufficient", "是", "足够"):
+                return True
+            if lowered in ("false", "no", "insufficient", "否", "不足"):
+                return False
+    except Exception:
+        pass
+    return None
 
 
 def answer_question(question: str, hits: list[Hit]) -> str:
@@ -789,7 +1013,9 @@ def _parse_conditions(args: argparse.Namespace) -> dict[str, str]:
 def _print_hits(result: RetrievalResult, threshold: float) -> None:
     print(
         f"[检索] 模式={result.mode} | 父块={'开' if result.parent_child else '关'} | "
-        f"命中 {len(result.hits)} 个章节 | "
+        f"精排={'开' if result.rerank_used else '关'} | "
+        f"精排权重={RERANK_BLEND} | "
+        f"查询数={len(result.queries)} | 命中 {len(result.hits)} 个章节 | "
         f"向量最高余弦={result.vector_best:.3f} | BM25最高分={result.bm25_best:.2f} | "
         f"RRF k={RRF_K} wv={RRF_VECTOR_WEIGHT} wb={RRF_BM25_WEIGHT} | "
         f"阈值={threshold:.2f}",
@@ -806,6 +1032,9 @@ def _print_hits(result: RetrievalResult, threshold: float) -> None:
             details.append(f"bm25={hit.bm25_score:.2f}")
         if hit.rrf_score is not None:
             details.append(f"rrf={hit.rrf_score:.4f}")
+        if hit.rerank_score is not None:
+            details.append(f"rerank={hit.rerank_score:.3f}")
+            details.append(f"blend={hit.score:.3f}")
         print(
             f"  {meta['section']:<13} {str(meta['section_title'])[:36]}  "
             f"({meta['source']})  {' '.join(details)}",
@@ -823,15 +1052,27 @@ def cmd_ask(args: argparse.Namespace) -> int:
     if not question:
         raise SystemExit("问题不能为空。")
 
+    llm = make_llm()
+    search_query = rewrite_query(question, llm) if args.query_rewrite else question
+    queries = [question]
+    if search_query != question:
+        queries.append(search_query)
+    if args.debug:
+        print(f"[查询] 原文={question}", file=sys.stderr)
+        print(f"[查询] 改写={search_query}", file=sys.stderr)
+        print(f"[查询] 检索列表={queries}", file=sys.stderr)
+
     store = get_index()
     conditions = _parse_conditions(args)
     result = retrieve(
         store,
-        question,
+        queries,
         max(1, args.k),
         make_filter(conditions),
         mode=args.retrieval,
         use_parent=args.parent_child,
+        use_rerank=args.rerank,
+        rerank_query=question,
     )
 
     if args.debug:
@@ -840,6 +1081,14 @@ def cmd_ask(args: argparse.Namespace) -> int:
     if not has_evidence(result, args.threshold):
         print(REFUSAL)
         return 0
+
+    if args.evidence_gate:
+        sufficient = evidence_sufficient(question, result.hits, llm)
+        if args.debug:
+            print(f"[证据门] 足够={sufficient}", file=sys.stderr)
+        if sufficient is False:
+            print(REFUSAL)
+            return 0
 
     answer = answer_question(question, result.hits)
     print(postprocess(answer, result.hits))
@@ -871,6 +1120,24 @@ def build_parser() -> argparse.ArgumentParser:
         action=argparse.BooleanOptionalAction,
         default=PARENT_CHILD_ENABLED,
         help="命中子块后返回整节父块（默认开启；用 --no-parent-child 关闭）",
+    )
+    ask_parser.add_argument(
+        "--query-rewrite",
+        action=argparse.BooleanOptionalAction,
+        default=QUERY_REWRITE_ENABLED,
+        help="用 LLM 改写查询，并和原问题一起检索（默认开启）",
+    )
+    ask_parser.add_argument(
+        "--rerank",
+        action=argparse.BooleanOptionalAction,
+        default=RERANK_ENABLED,
+        help="用 Cross-Encoder 精排（默认开启）",
+    )
+    ask_parser.add_argument(
+        "--evidence-gate",
+        action=argparse.BooleanOptionalAction,
+        default=EVIDENCE_GATE_ENABLED,
+        help="生成前判断证据是否充分，不足则拒答（默认开启）",
     )
     ask_parser.add_argument(
         "--filter",

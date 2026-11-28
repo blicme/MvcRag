@@ -59,41 +59,66 @@ def evaluate(
     use_llm: bool = True,
     retrieval_mode: str | None = None,
     use_parent: bool | None = None,
+    query_rewrite: bool | None = None,
+    use_rerank: bool | None = None,
+    evidence_gate: bool | None = None,
 ) -> list[dict]:
     questions = json.loads(questions_path.read_text(encoding="utf-8"))["questions"]
     store = rag.get_index()
     llm = rag.make_llm() if use_llm else None
+    do_rewrite = rag.QUERY_REWRITE_ENABLED if query_rewrite is None else query_rewrite
+    do_rerank = rag.RERANK_ENABLED if use_rerank is None else use_rerank
+    do_gate = rag.EVIDENCE_GATE_ENABLED if evidence_gate is None else evidence_gate
     results: list[dict] = []
 
     for item in questions:
         started = time.time()
+        rewritten = (
+            rag.rewrite_query(item["question"], llm)
+            if use_llm and do_rewrite
+            else item["question"]
+        )
+        queries = [item["question"]]
+        if rewritten != item["question"]:
+            queries.append(rewritten)
+
         result = rag.retrieve(
             store,
-            item["question"],
+            queries,
             rag.DEFAULT_TOP_K,
             None,
             mode=retrieval_mode,
             use_parent=use_parent,
+            use_rerank=do_rerank,
+            rerank_query=item["question"],
         )
         hits = result.hits
         sections = [hit.doc.metadata["section"] for hit in hits]
         best = result.vector_best if result.mode != "bm25" else result.bm25_best
+        gate_sufficient = None
 
         if not use_llm:
             final = "[仅检索]"
         elif not rag.has_evidence(result, rag.DEFAULT_THRESHOLD):
             final = rag.REFUSAL
         else:
-            try:
-                response = llm.invoke(
-                    [
-                        SystemMessage(content=rag.SYSTEM_PROMPT),
-                        HumanMessage(content=rag.build_user_prompt(item["question"], hits)),
-                    ]
-                )
-                final = rag.postprocess(rag._extract_text(response), hits)
-            except Exception as exc:  # noqa: BLE001 - 单题失败不应中断整轮评测
-                final = f"[调用失败] {exc}"
+            if do_gate:
+                gate_sufficient = rag.evidence_sufficient(item["question"], hits, llm)
+            if gate_sufficient is False:
+                final = rag.REFUSAL
+            else:
+                try:
+                    response = llm.invoke(
+                        [
+                            SystemMessage(content=rag.SYSTEM_PROMPT),
+                            HumanMessage(
+                                content=rag.build_user_prompt(item["question"], hits)
+                            ),
+                        ]
+                    )
+                    final = rag.postprocess(rag._extract_text(response), hits)
+                except Exception as exc:  # noqa: BLE001 - 单题失败不应中断整轮评测
+                    final = f"[调用失败] {exc}"
 
         failed = final.startswith("[调用失败]")
         refused = final.strip() == rag.REFUSAL
@@ -138,6 +163,11 @@ def evaluate(
                 "query_type": item.get("query_type", ""),
                 "query_type_label": QUERY_TYPE_LABELS.get(item.get("query_type", ""), ""),
                 "status": status,
+                "question": item["question"],
+                "search_query": rewritten,
+                "search_queries": queries,
+                "gate_sufficient": gate_sufficient,
+                "rerank_used": result.rerank_used,
                 "recall": recall,
                 "citation_ok": citation_ok,
                 "coverage": coverage,
@@ -239,6 +269,14 @@ def summarize(results: list[dict], use_llm: bool) -> None:
     print(f"平均单题延迟        : {total / len(results):.1f}s")
     print(f"总耗时              : {total:.1f}s")
 
+    rewritten = sum(1 for r in results if r.get("search_query") != r.get("question"))
+    gate_refusals = sum(1 for r in results if r.get("gate_sufficient") is False)
+    reranked = sum(1 for r in results if r.get("rerank_used"))
+    if use_llm:
+        print(f"查询改写生效        : {rewritten}/{len(results)}")
+        print(f"证据门拒答          : {gate_refusals} 题")
+    print(f"精排生效            : {reranked}/{len(results)}")
+
     missed = [r["id"] for r in answerable if not r["recall"]]
     false_refusals = [r["id"] for r in answerable if r["status"] == "误拒"]
     if missed:
@@ -269,6 +307,24 @@ def main() -> int:
         default=rag.PARENT_CHILD_ENABLED,
         help="命中子块后返回整节父块（默认开启；用 --no-parent-child 关闭）",
     )
+    parser.add_argument(
+        "--query-rewrite",
+        action=argparse.BooleanOptionalAction,
+        default=rag.QUERY_REWRITE_ENABLED,
+        help="用 LLM 改写查询，并和原问题一起检索（默认开启）",
+    )
+    parser.add_argument(
+        "--rerank",
+        action=argparse.BooleanOptionalAction,
+        default=rag.RERANK_ENABLED,
+        help="用 Cross-Encoder 精排（默认开启）",
+    )
+    parser.add_argument(
+        "--evidence-gate",
+        action=argparse.BooleanOptionalAction,
+        default=rag.EVIDENCE_GATE_ENABLED,
+        help="生成前判断证据是否充分，不足则拒答（默认开启）",
+    )
     args = parser.parse_args()
 
     for stream in (sys.stdout, sys.stderr):
@@ -286,11 +342,20 @@ def main() -> int:
     )
 
     use_llm = not args.no_llm
+    print(f"查询改写: {'开' if args.query_rewrite else '关'} | "
+          f"精排: {'开' if args.rerank else '关'} | "
+          f"精排权重: {rag.RERANK_BLEND} | "
+          f"证据门: {'开' if args.evidence_gate else '关'}")
+    if not use_llm:
+        print("（仅检索模式：不做查询改写和证据门；精排仍可运行）")
     results = evaluate(
         args.questions,
         use_llm=use_llm,
         retrieval_mode=args.retrieval,
         use_parent=args.parent_child,
+        query_rewrite=args.query_rewrite,
+        use_rerank=args.rerank,
+        evidence_gate=args.evidence_gate,
     )
 
     for r in results:
@@ -298,7 +363,9 @@ def main() -> int:
         coverage = "-" if r["coverage"] is None else f"{r['coverage']:.0%}"
         citation = "-" if r["citation_ok"] is None else ("合规" if r["citation_ok"] else "不合规")
         print(
-            f"{r['id']:4} {r['status']:4} 召回={recall:4} 引用={citation:4} "
+            f"{r['id']:4} {r['status']:4} "
+            f"证据={'-' if r['gate_sufficient'] is None else ('足' if r['gate_sufficient'] else '不足'):2} "
+            f"召回={recall:4} 引用={citation:4} "
             f"覆盖={coverage:4} best={r['best_score']:.3f} {r['elapsed']:5.1f}s"
         )
         print(f"  {r['answer'].replace(chr(10), ' ')[:300]}")
