@@ -54,7 +54,12 @@ def key_point_coverage(answer: str, key_points: list[str]) -> float:
     return sum(scores) / len(scores) if scores else 0.0
 
 
-def evaluate(questions_path: Path, use_llm: bool = True) -> list[dict]:
+def evaluate(
+    questions_path: Path,
+    use_llm: bool = True,
+    retrieval_mode: str | None = None,
+    use_parent: bool | None = None,
+) -> list[dict]:
     questions = json.loads(questions_path.read_text(encoding="utf-8"))["questions"]
     store = rag.get_index()
     llm = rag.make_llm() if use_llm else None
@@ -62,13 +67,21 @@ def evaluate(questions_path: Path, use_llm: bool = True) -> list[dict]:
 
     for item in questions:
         started = time.time()
-        hits = rag.retrieve(store, item["question"], rag.DEFAULT_TOP_K, None)
-        sections = [doc.metadata["section"] for doc, _ in hits]
-        best = hits[0][1] if hits else 0.0
+        result = rag.retrieve(
+            store,
+            item["question"],
+            rag.DEFAULT_TOP_K,
+            None,
+            mode=retrieval_mode,
+            use_parent=use_parent,
+        )
+        hits = result.hits
+        sections = [hit.doc.metadata["section"] for hit in hits]
+        best = result.vector_best if result.mode != "bm25" else result.bm25_best
 
         if not use_llm:
             final = "[仅检索]"
-        elif not hits or best < rag.DEFAULT_THRESHOLD:
+        elif not rag.has_evidence(result, rag.DEFAULT_THRESHOLD):
             final = rag.REFUSAL
         else:
             try:
@@ -86,7 +99,8 @@ def evaluate(questions_path: Path, use_llm: bool = True) -> list[dict]:
         refused = final.strip() == rag.REFUSAL
         cited = CITE_RE.findall(final)
         allowed = {
-            f"{doc.metadata['source']} 第{doc.metadata['section']}节" for doc, _ in hits
+            f"{hit.context_doc.metadata['source']} 第{hit.context_doc.metadata['section']}节"
+            for hit in hits
         }
         citation_ok = (
             bool(cited) and all(c.strip() in allowed for c in cited)
@@ -128,6 +142,10 @@ def evaluate(questions_path: Path, use_llm: bool = True) -> list[dict]:
                 "citation_ok": citation_ok,
                 "coverage": coverage,
                 "best_score": best,
+                "retrieval_mode": result.mode,
+                "parent_child": result.parent_child,
+                "vector_best": result.vector_best,
+                "bm25_best": result.bm25_best,
                 "sections": sections,
                 "elapsed": time.time() - started,
                 "answer": final,
@@ -239,6 +257,18 @@ def main() -> int:
         help="评测集 JSON 路径（默认 eval/questions.json）",
     )
     parser.add_argument("--no-llm", action="store_true", help="只测检索，不调用模型")
+    parser.add_argument(
+        "--retrieval",
+        choices=("hybrid", "vector", "bm25"),
+        default=rag.RETRIEVAL_MODE,
+        help="检索模式：hybrid=向量+BM25+RRF（默认），vector=仅向量，bm25=仅关键词",
+    )
+    parser.add_argument(
+        "--parent-child",
+        action=argparse.BooleanOptionalAction,
+        default=rag.PARENT_CHILD_ENABLED,
+        help="命中子块后返回整节父块（默认开启；用 --no-parent-child 关闭）",
+    )
     args = parser.parse_args()
 
     for stream in (sys.stdout, sys.stderr):
@@ -248,14 +278,20 @@ def main() -> int:
             pass
 
     print(f"模型: {rag.CHAT_MODEL} | embedding: {rag.EMBEDDING_MODEL}")
-    print(f"评测集: {args.questions}")
+    print(f"评测集: {args.questions} | 检索模式: {args.retrieval} | "
+          f"父块: {'开' if args.parent_child else '关'}")
     print(
         f"切块: {rag.CHUNK_SIZE}/{rag.CHUNK_OVERLAP} | "
         f"top_k: {rag.DEFAULT_TOP_K} | 阈值: {rag.DEFAULT_THRESHOLD}"
     )
 
     use_llm = not args.no_llm
-    results = evaluate(args.questions, use_llm=use_llm)
+    results = evaluate(
+        args.questions,
+        use_llm=use_llm,
+        retrieval_mode=args.retrieval,
+        use_parent=args.parent_child,
+    )
 
     for r in results:
         recall = "-" if r["recall"] is None else ("命中" if r["recall"] else "未命中")
